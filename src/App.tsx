@@ -1,67 +1,314 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  PARQ_QUESTIONS,
-  getClausesByMode,
+  areAllClausesAccepted,
+  auditStep1Assessment,
+  createInitialClauseAcceptance,
+  evaluateParq,
+  type ChronicJointArea,
+  type ClauseId,
+  type ParqQuestionId,
   type ServiceMode,
+  type Step1AssessmentInput,
+  type Step2GateInput,
 } from './core';
+import {
+  GlassCard,
+  SegmentedModeSwitch,
+  StepProgressBar,
+  VoidBackdrop,
+} from './ui/GlassPrimitives';
+import {
+  renderAssessmentPosterPng,
+  type PosterExportArtifact,
+} from './ui/PosterCanvasRenderer';
+import { PosterPreviewModal } from './ui/PosterPreviewModal';
+import {
+  Step1AssessmentForm,
+  type Step1FormDraft,
+} from './ui/Step1AssessmentForm';
+import { Step2GateAndClauses } from './ui/Step2GateAndClauses';
+
+function parseDraftNumber(raw: string): number {
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return Number.NaN;
+  }
+  return Number(trimmed);
+}
+
+const INITIAL_STEP1_DRAFT: Step1FormDraft = {
+  clientName: '',
+  sex: 'male',
+  age: '29',
+  heightCm: '175',
+  currentWeightKg: '78',
+  targetWeightKg: '70',
+  expectedWeeks: '12',
+  visualBodyFatRange: 'male_21_25',
+  activityLevel: 'sedentary',
+  weeklyTrainingSessions: 3,
+  averageSleepHours: '7',
+  diningOutFrequency: 'sometimes',
+  proteinHabit: 'inconsistent',
+  fitLabCompliance: 'willing',
+};
+
+function createInitialStep2(): Step2GateInput {
+  return {
+    // Strictly empty on init: PAR-Q+ never defaults to false
+    parqAnswers: {},
+    chronicJointAreas: [],
+    chronicJointNotes: '',
+    // Strictly all false on init (Mistake-Proofing #02)
+    acceptedClauses: createInitialClauseAcceptance(),
+  };
+}
 
 export function App() {
-  const [mode, setMode] = useState<ServiceMode>('offline_1v1');
-  const clauses = getClausesByMode(mode);
+  const [serviceMode, setServiceMode] = useState<ServiceMode>('offline_1v1');
+  const [step, setStep] = useState<1 | 2>(1);
+  const [draft, setDraft] = useState<Step1FormDraft>(INITIAL_STEP1_DRAFT);
+  const [step2, setStep2] = useState<Step2GateInput>(createInitialStep2);
+  const [modeSwitchNotice, setModeSwitchNotice] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generateError, setGenerateError] = useState<string | null>(null);
+  const [posterArtifact, setPosterArtifact] =
+    useState<PosterExportArtifact | null>(null);
+
+  const step1Input: Step1AssessmentInput = useMemo(
+    () => ({
+      clientName: draft.clientName.trim(),
+      serviceMode,
+      sex: draft.sex,
+      age: parseDraftNumber(draft.age),
+      heightCm: parseDraftNumber(draft.heightCm),
+      currentWeightKg: parseDraftNumber(draft.currentWeightKg),
+      visualBodyFatRange: draft.visualBodyFatRange,
+      targetWeightKg: parseDraftNumber(draft.targetWeightKg),
+      expectedWeeks: parseDraftNumber(draft.expectedWeeks),
+      weeklyTrainingSessions: draft.weeklyTrainingSessions,
+      averageSleepHours: parseDraftNumber(draft.averageSleepHours),
+      activityLevel: draft.activityLevel,
+      diningOutFrequency: draft.diningOutFrequency,
+      proteinHabit: draft.proteinHabit,
+      fitLabCompliance: draft.fitLabCompliance,
+    }),
+    [draft, serviceMode],
+  );
+
+  const auditResult = useMemo(
+    () => auditStep1Assessment(step1Input),
+    [step1Input],
+  );
+
+  const trimmedName = draft.clientName.trim();
+  const canEnterStep2 =
+    trimmedName.length >= 1 && trimmedName.length <= 24 && auditResult.ok;
+
+  const handleModeChange = (nextMode: ServiceMode) => {
+    if (nextMode === serviceMode) {
+      return;
+    }
+
+    const hadModeClauseChecked =
+      step2.acceptedClauses.c1 || step2.acceptedClauses.c2;
+
+    setServiceMode(nextMode);
+    setGenerateError(null);
+    // Preserve all Step 1 data, PAR-Q+, joints, and c3–c5; reset mode-scoped c1 & c2
+    setStep2((prev) => ({
+      ...prev,
+      acceptedClauses: {
+        ...prev.acceptedClauses,
+        c1: false,
+        c2: false,
+      },
+    }));
+
+    if (step === 2 || hadModeClauseChecked) {
+      setModeSwitchNotice(true);
+    }
+  };
+
+  const handleUpdateDraft = (patch: Partial<Step1FormDraft>) => {
+    setDraft((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleAnswerParq = (questionId: ParqQuestionId, value: boolean) => {
+    setGenerateError(null);
+    setStep2((prev) => ({
+      ...prev,
+      parqAnswers: {
+        ...prev.parqAnswers,
+        [questionId]: value,
+      },
+    }));
+  };
+
+  const handleToggleJointArea = (area: ChronicJointArea) => {
+    setStep2((prev) => {
+      const exists = prev.chronicJointAreas.includes(area);
+      return {
+        ...prev,
+        chronicJointAreas: exists
+          ? prev.chronicJointAreas.filter((item) => item !== area)
+          : [...prev.chronicJointAreas, area],
+      };
+    });
+  };
+
+  const handleClearJointAreas = () => {
+    setStep2((prev) => ({
+      ...prev,
+      chronicJointAreas: [],
+    }));
+  };
+
+  const handleChangeJointNotes = (notes: string) => {
+    setStep2((prev) => ({
+      ...prev,
+      chronicJointNotes: notes.slice(0, 120),
+    }));
+  };
+
+  const handleToggleClause = (clauseId: ClauseId) => {
+    setGenerateError(null);
+    setStep2((prev) => {
+      const nextAccepted = {
+        ...prev.acceptedClauses,
+        [clauseId]: !prev.acceptedClauses[clauseId],
+      };
+      if (nextAccepted.c1 && nextAccepted.c2) {
+        setModeSwitchNotice(false);
+      }
+      return {
+        ...prev,
+        acceptedClauses: nextAccepted,
+      };
+    });
+  };
+
+  const navigateStep = (targetStep: 1 | 2) => {
+    if (targetStep === 2 && !canEnterStep2) {
+      return;
+    }
+    setStep(targetStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGeneratePoster = () => {
+    if (isGenerating || !auditResult.ok) {
+      return;
+    }
+
+    const parqResult = evaluateParq(step2.parqAnswers);
+    if (
+      !parqResult.canGenerateProtocol ||
+      !areAllClausesAccepted(serviceMode, step2.acceptedClauses)
+    ) {
+      return;
+    }
+
+    setIsGenerating(true);
+    setGenerateError(null);
+
+    const timestampISO = new Date().toISOString();
+
+    window.requestAnimationFrame(() => {
+      try {
+        const artifact = renderAssessmentPosterPng({
+          mode: serviceMode,
+          step1: step1Input,
+          step2,
+          report: auditResult.report,
+          timestampISO,
+        });
+        setPosterArtifact(artifact);
+      } catch (err) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : '长图渲染失败，请检查浏览器 Canvas 支持后重试。';
+        setGenerateError(message);
+      } finally {
+        setIsGenerating(false);
+      }
+    });
+  };
 
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
-      <div className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-slate-800 bg-slate-900/70 p-8">
-        <header className="space-y-2">
-          <p className="text-xs font-medium tracking-widest text-amber-400 uppercase">
-            bagel-intake-gate · v0.1.0-p0
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            姜贝果 · 私教课前评估与说明
-          </h1>
-          <p className="text-sm text-slate-400">
-            纯前端本地内存基线壳层已就绪（{PARQ_QUESTIONS.length} 项 PAR-Q+ 临床筛查规则与{' '}
-            {clauses.length} 条动态服务边界条款已挂载）。
-          </p>
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip">
+      <VoidBackdrop />
+
+      <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+        {/* Top Brand Header + Global Service Mode Switch */}
+        <header className="space-y-4">
+          <GlassCard className="space-y-4 p-4 sm:p-6">
+            <div className="space-y-1.5">
+              <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                姜贝果 · 私教课前评估与说明
+              </h1>
+              <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
+                课前预期校准 · 运动风险筛查 · 服务边界确认（纯本地计算 · 关闭即焚）
+              </p>
+            </div>
+
+            <SegmentedModeSwitch
+              mode={serviceMode}
+              onChange={handleModeChange}
+            />
+
+            <StepProgressBar
+              currentStep={step}
+              canEnterStep2={canEnterStep2}
+              onSelectStep={navigateStep}
+            />
+          </GlassCard>
         </header>
 
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => setMode('offline_1v1')}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-              mode === 'offline_1v1'
-                ? 'bg-amber-400 text-slate-950'
-                : 'border border-slate-700 text-slate-300'
-            }`}
-          >
-            线下一对一私教
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('online_monthly')}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-              mode === 'online_monthly'
-                ? 'bg-amber-400 text-slate-950'
-                : 'border border-slate-700 text-slate-300'
-            }`}
-          >
-            线上定制包月
-          </button>
-        </div>
+        {/* Main Active Step View */}
+        <main className="mt-5">
+          {step === 1 ? (
+            <Step1AssessmentForm
+              draft={draft}
+              auditResult={auditResult}
+              onUpdateDraft={handleUpdateDraft}
+              onNextStep={() => navigateStep(2)}
+            />
+          ) : (
+            <Step2GateAndClauses
+              serviceMode={serviceMode}
+              step2={step2}
+              modeSwitchNotice={modeSwitchNotice}
+              isGenerating={isGenerating}
+              generateError={generateError}
+              onAnswerParq={handleAnswerParq}
+              onToggleJointArea={handleToggleJointArea}
+              onClearJointAreas={handleClearJointAreas}
+              onChangeJointNotes={handleChangeJointNotes}
+              onToggleClause={handleToggleClause}
+              onBackToStep1={() => navigateStep(1)}
+              onGeneratePoster={handleGeneratePoster}
+            />
+          )}
+        </main>
 
-        <section className="space-y-2 text-sm text-slate-300">
-          {clauses.map((clause) => (
-            <div
-              key={clause.id}
-              className="rounded-lg border border-slate-800 bg-slate-950/60 px-4 py-3"
-            >
-              <span className="font-medium text-slate-100">{clause.title}</span>
-            </div>
-          ))}
-        </section>
+        {/* Restrained Privacy Footer */}
+        <footer className="mt-8 border-t border-white/[0.07] pt-5 text-center text-[11px] leading-relaxed text-slate-500">
+          <p>
+            本页面纯浏览器本地内存计算，无云端数据库与后台账号体系，关闭或刷新即清空全部填写记录。
+          </p>
+        </footer>
       </div>
-    </main>
+
+      {/* WeChat-Compatible HD Poster Preview Modal */}
+      {posterArtifact ? (
+        <PosterPreviewModal
+          artifact={posterArtifact}
+          onClose={() => setPosterArtifact(null)}
+        />
+      ) : null}
+    </div>
   );
 }
 
