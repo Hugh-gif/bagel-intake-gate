@@ -40,11 +40,11 @@
 | 维度 | 当前基线状态 |
 | :--- | :--- |
 | **当前版本** | `v1.1.0-p2` |
-| **当前批次** | 批次 P2 — 全站与确认长图“零黑话”大白话重写 + 24-bit 实心低噪 PNG 瘦身（`< 1.5 MB`）与 `canvas.toBlob`/`URL.createObjectURL` 自动释放 + `base: './'` 与 GitHub Pages 自动部署工作流 |
-| **Git 提交与分支状态** | `main` 分支：`94dd21c`（P0 基线）→ `8dd4a47`（P1 深色毛玻璃 UI 与原生 Canvas 长图）→ `feat(p2)`（P2 去黑话 + Blob 瘦身 + Pages 部署基线，`package.json`、`src/core/types.ts` 与 `src/core/digest.ts` 保持冻结零改动） |
+| **当前批次** | 批次 P2 + 零 Actions 静态部署切换 — 全站与确认长图“零黑话”大白话重写 + `1.5 MB` 以内 24-bit `canvas.toBlob` 长图 + 纯静态 `gh-pages` 分支直推托管 |
+| **Git 提交与分支状态** | `main` 分支：`94dd21c`（P0 基线）→ `8dd4a47`（P1 深色毛玻璃 UI 与原生 Canvas 长图）→ `9168017`（P2 去黑话与 Blob 瘦身）→ `chore(deploy)`（移除 Actions 切换纯静态 `gh-pages` 分支部署）；远端仓库：`https://github.com/Hugh-gif/bagel-intake-gate.git` |
 | **已授权生产依赖** | `react@^18.3.1`、`react-dom@^18.3.1`（冻结，零新增第三方运行时依赖） |
 | **已授权开发依赖** | `typescript`、`vite`、`@vitejs/plugin-react`、`tailwindcss`（v3）、`postcss`、`autoprefixer`、`vitest`、`@types/react`、`@types/react-dom` |
-| **部署与门禁基线** | `vite.config.ts` 已配置 `base: './'`，`.github/workflows/deploy-pages.yml` 在推送 `main` 时自动运行 `npm ci` + `tsc --noEmit` + `vitest run` + `npm run build` 并部署 `./dist` 至 GitHub Pages |
+| **部署与门禁基线** | `vite.config.ts` 已配置 `base: './'`；已移除 `.github/workflows/deploy-pages.yml`，采用 **纯静态 `gh-pages` 分支直推托管（零 Actions 额度消耗）**，推送前在本地通过 `npx tsc --noEmit` + `npx vitest run` + `npm run build` 验证后将 `dist/`（含 `.nojekyll`）直推 `gh-pages` 分支 |
 
 ---
 
