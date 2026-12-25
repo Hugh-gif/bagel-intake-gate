@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   areAllClausesAccepted,
   auditStep1Assessment,
@@ -19,6 +19,7 @@ import {
 } from './ui/GlassPrimitives';
 import {
   renderAssessmentPosterPng,
+  revokePosterArtifact,
   type PosterExportArtifact,
 } from './ui/PosterCanvasRenderer';
 import { PosterPreviewModal } from './ui/PosterPreviewModal';
@@ -55,11 +56,9 @@ const INITIAL_STEP1_DRAFT: Step1FormDraft = {
 
 function createInitialStep2(): Step2GateInput {
   return {
-    // Strictly empty on init: PAR-Q+ never defaults to false
     parqAnswers: {},
     chronicJointAreas: [],
     chronicJointNotes: '',
-    // Strictly all false on init (Mistake-Proofing #02)
     acceptedClauses: createInitialClauseAcceptance(),
   };
 }
@@ -74,6 +73,15 @@ export function App() {
   const [generateError, setGenerateError] = useState<string | null>(null);
   const [posterArtifact, setPosterArtifact] =
     useState<PosterExportArtifact | null>(null);
+
+  const activeArtifactRef = useRef<PosterExportArtifact | null>(null);
+  activeArtifactRef.current = posterArtifact;
+
+  useEffect(() => {
+    return () => {
+      revokePosterArtifact(activeArtifactRef.current);
+    };
+  }, []);
 
   const step1Input: Step1AssessmentInput = useMemo(
     () => ({
@@ -115,7 +123,6 @@ export function App() {
 
     setServiceMode(nextMode);
     setGenerateError(null);
-    // Preserve all Step 1 data, PAR-Q+, joints, and c3–c5; reset mode-scoped c1 & c2
     setStep2((prev) => ({
       ...prev,
       acceptedClauses: {
@@ -196,14 +203,21 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleClosePoster = () => {
+    setPosterArtifact((prev) => {
+      revokePosterArtifact(prev);
+      return null;
+    });
+  };
+
   const handleGeneratePoster = () => {
     if (isGenerating || !auditResult.ok) {
       return;
     }
 
-    const parqResult = evaluateParq(step2.parqAnswers);
+    const screeningResult = evaluateParq(step2.parqAnswers);
     if (
-      !parqResult.canGenerateProtocol ||
+      !screeningResult.canGenerateProtocol ||
       !areAllClausesAccepted(serviceMode, step2.acceptedClauses)
     ) {
       return;
@@ -215,24 +229,29 @@ export function App() {
     const timestampISO = new Date().toISOString();
 
     window.requestAnimationFrame(() => {
-      try {
-        const artifact = renderAssessmentPosterPng({
-          mode: serviceMode,
-          step1: step1Input,
-          step2,
-          report: auditResult.report,
-          timestampISO,
-        });
-        setPosterArtifact(artifact);
-      } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : '长图渲染失败，请检查浏览器 Canvas 支持后重试。';
-        setGenerateError(message);
-      } finally {
-        setIsGenerating(false);
-      }
+      void (async () => {
+        try {
+          const artifact = await renderAssessmentPosterPng({
+            mode: serviceMode,
+            step1: step1Input,
+            step2,
+            report: auditResult.report,
+            timestampISO,
+          });
+          setPosterArtifact((prev) => {
+            revokePosterArtifact(prev);
+            return artifact;
+          });
+        } catch (err) {
+          const message =
+            err instanceof Error
+              ? err.message
+              : '图片生成失败，请刷新页面后重试。';
+          setGenerateError(message);
+        } finally {
+          setIsGenerating(false);
+        }
+      })();
     });
   };
 
@@ -249,7 +268,7 @@ export function App() {
                 姜贝果 · 私教课前评估与说明
               </h1>
               <p className="text-xs leading-relaxed text-slate-400 sm:text-sm">
-                课前预期校准 · 运动风险筛查 · 服务边界确认（纯本地计算 · 关闭即焚）
+                了解身体现状 · 确认运动安全 · 明确上课约定（填写内容不上传服务器，关掉网页即清空）
               </p>
             </div>
 
@@ -293,10 +312,10 @@ export function App() {
           )}
         </main>
 
-        {/* Restrained Privacy Footer */}
+        {/* Privacy Footer */}
         <footer className="mt-8 border-t border-white/[0.07] pt-5 text-center text-[11px] leading-relaxed text-slate-500">
           <p>
-            本页面纯浏览器本地内存计算，无云端数据库与后台账号体系，关闭或刷新即清空全部填写记录。
+            你填的所有信息只留在当前网页里，不上传任何服务器，关掉或刷新网页就会自动清空。
           </p>
         </footer>
       </div>
@@ -305,7 +324,7 @@ export function App() {
       {posterArtifact ? (
         <PosterPreviewModal
           artifact={posterArtifact}
-          onClose={() => setPosterArtifact(null)}
+          onClose={handleClosePoster}
         />
       ) : null}
     </div>

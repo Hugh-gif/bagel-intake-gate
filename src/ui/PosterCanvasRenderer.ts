@@ -23,9 +23,10 @@ import {
 
 export const POSTER_LOGICAL_WIDTH = 750;
 export const POSTER_SCALE = 2;
+export const POSTER_MAX_SAFE_BYTES = 1_572_864; // 1.5 MB ceiling for fast WeChat long-press saving
 export const POSTER_DISCLAIMER =
-  '本评估单仅作商业健身训练排课与课前沟通参考，不构成任何临床医疗诊断、药物治疗或医院康复处方。所有数据均在咨询者设备本地生成，未上传任何云端服务器。';
-export const NO_CHRONIC_JOINT_FALLBACK = '无既往慢性关节不适申报';
+  '这份评估单只是课前方便教练了解情况、帮你排课参考，不能代替医院看病、吃药或医疗康复。全部内容都在你的手机本地生成，不会上传到任何服务器。';
+export const NO_CHRONIC_JOINT_FALLBACK = '目前没有明显不舒服的部位';
 
 export interface BodyFatOptionMeta<T extends VisualBodyFatRange = VisualBodyFatRange> {
   value: T;
@@ -37,78 +38,78 @@ export interface BodyFatOptionMeta<T extends VisualBodyFatRange = VisualBodyFatR
 export const MALE_BODY_FAT_OPTIONS: readonly BodyFatOptionMeta<MaleBodyFatRange>[] = [
   {
     value: 'male_under_12',
-    rangeLabel: '< 12%',
-    tag: '刻画清晰',
-    cue: '腹肌块状线条分明，下腹与下背皮脂极薄，四肢可见明显血管纹理。',
+    rangeLabel: '12% 以下',
+    tag: '线条很清晰',
+    cue: '腹肌一块一块很清楚，肚子和腰两侧基本捏不到软肉，四肢能看到青筋。',
   },
   {
     value: 'male_12_15',
     rangeLabel: '12%–15%',
-    tag: '轮廓初显',
-    cue: '自然光下可见上腹与腹直肌轮廓，腰侧无明显松软赘肉，肌肉分离度较好。',
+    tag: '隐约有腹肌',
+    cue: '肚子基本平坦，照镜子隐约能看到腹肌线条，腰两边没有明显鼓出来的肉。',
   },
   {
     value: 'male_16_20',
     rangeLabel: '16%–20%',
-    tag: '匀称微肉',
-    cue: '整体体态匀称，腹部平坦或发力时微现线条，肚脐周围可捏起薄层皮脂。',
+    tag: '看着比较匀称',
+    cue: '穿衣显瘦不胖，肚子大致平坦或稍微带点肉，肚脐旁边能捏起薄薄一层软肉。',
   },
   {
     value: 'male_21_25',
     rangeLabel: '21%–25%',
-    tag: '腰腹囤脂',
-    cue: '腹部线条被皮脂覆盖，久坐时小腹与侧腰可见较明显褶皱，下颌线略圆润。',
+    tag: '腰腹有点肉',
+    cue: '腰腹能捏起一层软肉、穿修身衣服略显肚子，坐下来小肚子会有明显褶皱。',
   },
   {
     value: 'male_26_30',
     rangeLabel: '26%–30%',
-    tag: '明显圆润',
-    cue: '腰围突出明显，胸腹及侧腰脂肪堆积较厚，上肢肌肉轮廓被脂肪包覆。',
+    tag: '腰围偏圆润',
+    cue: '肚子鼓得比较明显，胸口、腹部和腰两侧软肉较厚，整个人看着偏壮或圆润。',
   },
   {
     value: 'male_over_30',
-    rangeLabel: '> 30%',
-    tag: '高体脂基数',
-    cue: '躯干与腰腹呈显著向心性脂肪堆积，日常活动易伴随关节与心肺负担。',
+    rangeLabel: '30% 以上',
+    tag: '体脂基数偏高',
+    cue: '肚子和腰围脂肪比较集中，平时走快了或爬楼梯容易觉得喘、膝盖有负担。',
   },
 ];
 
 export const FEMALE_BODY_FAT_OPTIONS: readonly BodyFatOptionMeta<FemaleBodyFatRange>[] = [
   {
     value: 'female_under_20',
-    rangeLabel: '< 20%',
-    tag: '干练紧致',
-    cue: '马甲线与肩臂分离度清晰，腰腹皮脂很薄，属于高频规律训练的偏低体脂态。',
+    rangeLabel: '20% 以下',
+    tag: '紧致有线条',
+    cue: '马甲线和肩背线条都很清楚，腰腹摸着紧实没什么赘肉，平时运动很规律。',
   },
   {
     value: 'female_20_24',
     rangeLabel: '20%–24%',
-    tag: '健康流畅',
-    cue: '锁骨与腰线清晰，腹部平坦紧致，发力时可见浅马甲线，四肢线条匀称。',
+    tag: '苗条匀称',
+    cue: '锁骨和腰线挺明显，肚子基本平坦，收紧肚子时隐约能看到马甲线，四肢匀称。',
   },
   {
     value: 'female_25_29',
     rangeLabel: '25%–29%',
-    tag: '柔和匀称',
-    cue: '体态柔和协调，小腹、大臂后侧或大腿根部略有柔软皮脂，腰臀比清晰。',
+    tag: '柔和偏匀称',
+    cue: '整体比例协调柔和，小肚子、大臂后侧或大腿根能捏起一点软肉，穿衣显身材。',
   },
   {
     value: 'female_30_34',
     rangeLabel: '30%–34%',
-    tag: '局部囤脂',
-    cue: '腰腹、臀腿外侧或手臂脂肪覆盖较明显，穿贴身衣物时腰腹轮廓略显饱满。',
+    tag: '局部有点囤肉',
+    cue: '腰腹能捏起一层软肉、穿修身衣服略显肚子，臀腿外侧或手臂也稍显饱满。',
   },
   {
     value: 'female_35_39',
     rangeLabel: '35%–39%',
-    tag: '整体丰满',
-    cue: '腰腹与下肢脂肪厚度增加，背部与腋下可见皮脂折痕，肌肉线条不明显。',
+    tag: '整体偏丰满',
+    cue: '腰腹和下半身脂肪明显多一些，后背和腋下容易勒出痕迹，身体线条偏圆润。',
   },
   {
     value: 'female_over_40',
-    rangeLabel: '> 40%',
-    tag: '高体脂基数',
-    cue: '全身脂肪占比偏高，腰腹与臀腿负担较重，建议以循序渐进保护关节为先。',
+    rangeLabel: '40% 以上',
+    tag: '体脂基数偏高',
+    cue: '全身脂肪占比偏高，腰腹和腿脚平时负担较重，运动需要从温和护关节慢慢开始。',
   },
 ];
 
@@ -123,51 +124,51 @@ export const SEX_LABELS: Readonly<Record<BiologicalSex, string>> = {
 };
 
 export const ACTIVITY_LEVEL_LABELS: Readonly<Record<ActivityLevel, string>> = {
-  sedentary: '久坐办公（日均 < 5,000 步）',
-  lightly_active: '轻度活动（日均 5,000–8,000 步）',
-  moderately_active: '中度活动（规律步行或体能活动）',
-  very_active: '高强度活动（体力工作或高频训练）',
+  sedentary: '基本坐着办公（每天不到 5,000 步）',
+  lightly_active: '日常少量走动（每天 5,000–8,000 步）',
+  moderately_active: '平时走动较多，或已有规律运动',
+  very_active: '日常体力活动量大，或经常高强度运动',
 };
 
 export const DINING_OUT_LABELS: Readonly<Record<DiningOutFrequency, string>> = {
-  rarely: '极少外食（每周 ≤ 1 次）',
-  sometimes: '偶尔外食（每周 2–3 次）',
-  often: '高频外食/外卖（每周 4–6 次）',
-  almost_daily: '几乎顿顿外食/应酬（每周 ≥ 7 次）',
+  rarely: '基本自己做饭（每周外食 ≤ 1 次）',
+  sometimes: '偶尔吃外卖或下馆子（每周 2–3 次）',
+  often: '经常外食或外卖（每周 4–6 次）',
+  almost_daily: '几乎顿顿外食或应酬（每周 ≥ 7 次）',
 };
 
 export const PROTEIN_HABIT_LABELS: Readonly<Record<ProteinIntakeHabit, string>> = {
-  adequate: '每日规律摄入足量优质蛋白',
-  inconsistent: '蛋白摄入波动大、常偏碳水',
-  meat_averse_or_difficult: '日常排斥大量吃肉 / 蛋白摄入困难',
+  adequate: '平时爱吃肉蛋奶，每顿都有',
+  inconsistent: '正常吃，但吃不多',
+  meat_averse_or_difficult: '不太爱吃肉，吃多了觉得腻或顶得慌',
 };
 
 export const FITLAB_COMPLIANCE_LABELS: Readonly<Record<FitLabComplianceLevel, string>> = {
-  willing: '愿意按要求在贝果 FitLab 持续记录',
-  hesitant: '略有顾虑，希望先磨合简化记录流程',
-  refuse: '排斥日常数据记录（不愿持续填报）',
+  willing: '没问题，愿意配合记录',
+  hesitant: '尽量记，忙起来怕偶尔忘',
+  refuse: '不想记，觉得每天记录太麻烦',
 };
 
 export const CHRONIC_JOINT_LABELS: Readonly<Record<ChronicJointArea, string>> = {
-  cervical_spine: '颈椎 / 颈肩',
-  shoulder: '肩关节',
-  elbow_wrist: '肘关节 / 手腕',
-  lumbar_spine: '胸腰椎 / 下背',
-  hip: '髋关节',
-  knee: '膝关节',
-  ankle_foot: '踝关节 / 足底',
+  cervical_spine: '脖子 / 颈肩',
+  shoulder: '肩膀',
+  elbow_wrist: '手肘 / 手腕',
+  lumbar_spine: '腰背 / 下背',
+  hip: '胯部 / 髋关节',
+  knee: '膝盖',
+  ankle_foot: '脚踝 / 脚底',
 };
 
 export const GOAL_DIRECTION_LABELS: Readonly<Record<GoalDirection, string>> = {
-  fat_loss: '减脂减重',
-  muscle_gain: '增肌增重',
-  recomposition: '体态重塑',
+  fat_loss: '减脂掉秤',
+  muscle_gain: '增重涨肌肉',
+  recomposition: '塑形紧致线条',
 };
 
 export const RESISTANCE_LEVEL_LABELS: Readonly<Record<ResistanceLevel, string>> = {
-  low: '低阻力',
-  medium: '中等阻力',
-  high: '高阻力预警',
+  low: '比较顺手',
+  medium: '需要多留心',
+  high: '挑战比较大',
 };
 
 export function getVisualBodyFatLabel(range: VisualBodyFatRange): string {
@@ -197,6 +198,16 @@ export function formatNumberWithComma(value: number): string {
   return Math.round(value).toLocaleString('en-US');
 }
 
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) {
+    return '0 KB';
+  }
+  if (bytes >= 1_048_576) {
+    return `${(bytes / 1_048_576).toFixed(2)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 export type MeasureTextFn = (text: string) => number;
 
 /**
@@ -223,12 +234,10 @@ export function wrapTextLines(
       continue;
     }
 
-    // Tokenize into contiguous non-whitespace ASCII/number runs, spaces, or single CJK/symbol code points
-    const tokens = paragraph.match(/[A-Za-z0-9._%+\-–/]+|\s+|[\s\S]/gu) ?? [paragraph];
+    const tokens = paragraph.match(/[A-Za-z0-9._%+\-–~/]+|\s+|[\s\S]/gu) ?? [paragraph];
     let currentLine = '';
 
     for (const token of tokens) {
-      // Avoid leading spaces on a newly wrapped line
       if (currentLine.length === 0 && /^\s+$/.test(token)) {
         continue;
       }
@@ -248,13 +257,11 @@ export function wrapTextLines(
         continue;
       }
 
-      // If single token fits on an empty line, place it directly
       if (measureWidth(token) <= safeMaxWidth) {
         currentLine = token;
         continue;
       }
 
-      // Ultra-long token fallback: split character-by-character safely
       const chars = Array.from(token);
       for (const ch of chars) {
         const nextChunk = currentLine + ch;
@@ -302,8 +309,8 @@ export interface PosterRenderModel {
   biometricsSummary: string;
   weightGoalSummary: string;
   bodyFatLabel: string;
-  tdeeRangeText: string;
-  bmrSubtext: string;
+  dailyCalorieRangeText: string;
+  baseCalorieSubtext: string;
   lifestyleBaseline: string;
   dietBaseline: string;
   expectationStatus: AssessmentReport['expectationStatus'];
@@ -314,7 +321,7 @@ export interface PosterRenderModel {
   resistanceLevelLabel: string;
   fitLabComplianceLabel: string;
   resistanceTagLabels: string[];
-  parqSummaryLine: string;
+  safetySummaryLine: string;
   jointAreasText: string;
   jointNotesText: string;
   clauses: PosterClauseRecord[];
@@ -322,19 +329,19 @@ export interface PosterRenderModel {
 }
 
 /**
- * Builds the validated, display-ready structured model consumed by the Canvas 2D painter.
- * Throws if PAR-Q+ is not cleared or any of the 5 clauses is not accepted.
+ * Builds the validated, plain-Chinese display model consumed by the Canvas 2D painter.
+ * Throws if pre-exercise health screening is not cleared or any of the 5 agreements is unchecked.
  */
 export function buildPosterRenderModel(input: PosterRenderInput): PosterRenderModel {
-  const parqResult = evaluateParq(input.step2.parqAnswers);
-  if (!parqResult.canGenerateProtocol) {
+  const screeningResult = evaluateParq(input.step2.parqAnswers);
+  if (!screeningResult.canGenerateProtocol) {
     throw new Error(
-      `PAR-Q+ screening not cleared (status=${parqResult.status}); poster generation blocked.`,
+      `Health screening not cleared (status=${screeningResult.status}); poster generation blocked.`,
     );
   }
 
   if (!areAllClausesAccepted(input.mode, input.step2.acceptedClauses)) {
-    throw new Error('All 5 service clauses must be individually accepted before exporting poster.');
+    throw new Error('All 5 agreements must be individually checked before exporting poster.');
   }
 
   const trimmedName = input.step1.clientName.trim();
@@ -359,8 +366,8 @@ export function buildPosterRenderModel(input: PosterRenderInput): PosterRenderMo
   const deltaSign = input.report.weightDeltaKg > 0 ? '+' : '';
   const deltaText =
     input.report.weightDeltaKg === 0
-      ? '维持体重 · 体态重塑'
-      : `${deltaSign}${input.report.weightDeltaKg.toFixed(1)} kg · ${GOAL_DIRECTION_LABELS[input.report.goalDirection]}`;
+      ? '维持体重'
+      : `${deltaSign}${input.report.weightDeltaKg.toFixed(1)} 公斤`;
 
   const jointLabels = normalizedStep2.chronicJointAreas.map(
     (area) => CHRONIC_JOINT_LABELS[area],
@@ -370,32 +377,32 @@ export function buildPosterRenderModel(input: PosterRenderInput): PosterRenderMo
 
   return {
     brandTitle: '姜贝果 · 私教课前评估与说明',
-    brandSubtitle: '课前预期校准 · 运动风险筛查 · 服务边界确认',
+    brandSubtitle: '了解身体现状 · 确认运动安全 · 明确上课约定',
     mode: input.mode,
     modeBadge: SERVICE_MODE_LABELS[input.mode],
-    clientName: trimmedName || '未署名咨询者',
+    clientName: trimmedName || '未填称呼',
     timestampISO: input.timestampISO,
     formattedTime: formatPosterTimestamp(input.timestampISO),
     digestCode,
-    biometricsSummary: `${SEX_LABELS[normalizedStep1.sex]} · ${normalizedStep1.age} 岁 · ${normalizedStep1.heightCm} cm`,
-    weightGoalSummary: `${normalizedStep1.currentWeightKg} kg → ${normalizedStep1.targetWeightKg} kg（${deltaText}）`,
+    biometricsSummary: `${SEX_LABELS[normalizedStep1.sex]} · ${normalizedStep1.age} 岁 · ${normalizedStep1.heightCm} 厘米`,
+    weightGoalSummary: `${normalizedStep1.currentWeightKg} → ${normalizedStep1.targetWeightKg} 公斤（${deltaText}）`,
     bodyFatLabel: getVisualBodyFatLabel(normalizedStep1.visualBodyFatRange),
-    tdeeRangeText: `${formatNumberWithComma(input.report.tdeeRangeKcal.min)} – ${formatNumberWithComma(input.report.tdeeRangeKcal.max)} kcal / 天`,
-    bmrSubtext: `基础代谢参考约 ${formatNumberWithComma(input.report.bmrKcal)} kcal · 仅作排课能量基线`,
-    lifestyleBaseline: `${ACTIVITY_LEVEL_LABELS[normalizedStep1.activityLevel]} · 每周训练 ${normalizedStep1.weeklyTrainingSessions} 次 · 睡眠 ${normalizedStep1.averageSleepHours} h/晚`,
-    dietBaseline: `外食：${DINING_OUT_LABELS[normalizedStep1.diningOutFrequency]} ｜ 蛋白：${PROTEIN_HABIT_LABELS[normalizedStep1.proteinHabit]}`,
+    dailyCalorieRangeText: `${formatNumberWithComma(input.report.tdeeRangeKcal.min)} ~ ${formatNumberWithComma(input.report.tdeeRangeKcal.max)} 千卡`,
+    baseCalorieSubtext: `基础代谢估算约 ${formatNumberWithComma(input.report.bmrKcal)} 千卡 · 仅作日常参考`,
+    lifestyleBaseline: `${ACTIVITY_LEVEL_LABELS[normalizedStep1.activityLevel]} · 每周练 ${normalizedStep1.weeklyTrainingSessions} 次 · 每天睡 ${normalizedStep1.averageSleepHours} 小时`,
+    dietBaseline: `外食：${DINING_OUT_LABELS[normalizedStep1.diningOutFrequency]} ｜ 吃肉蛋白：${PROTEIN_HABIT_LABELS[normalizedStep1.proteinHabit]}`,
     expectationStatus: input.report.expectationStatus,
     expectationHeadline:
       input.report.expectationStatus === 'unrealistic_fast'
-        ? '预期过快 · 需面谈校准'
-        : '周期预期符合生理安全窗口',
-    expectationCompareLine: `期望周期：${normalizedStep1.expectedWeeks} 周  ｜  科学建议区间：${input.report.recommendedWeeksRange.min}–${input.report.recommendedWeeksRange.max} 周`,
+        ? '时间定得偏紧 · 建议当面再聊聊'
+        : '目标时间安排比较稳妥',
+    expectationCompareLine: `期望用时：${normalizedStep1.expectedWeeks} 周  ｜  建议留出：${input.report.recommendedWeeksRange.min} ~ ${input.report.recommendedWeeksRange.max} 周`,
     expectationDetail: input.report.expectationSummary,
     resistanceLevel: input.report.resistanceLevel,
     resistanceLevelLabel: RESISTANCE_LEVEL_LABELS[input.report.resistanceLevel],
     fitLabComplianceLabel: FITLAB_COMPLIANCE_LABELS[normalizedStep1.fitLabCompliance],
     resistanceTagLabels: input.report.resistanceTags.map((t) => t.label),
-    parqSummaryLine: 'PAR-Q+ 7 项临床筛查：全部通过（7/7 否）',
+    safetySummaryLine: '运动前 7 项身体健康核对：全部选「否」，可以放心安排训练',
     jointAreasText,
     jointNotesText: normalizedStep2.chronicJointNotes,
     clauses: clauses.map((clause, index) => ({
@@ -455,8 +462,7 @@ const FONTS = {
   digestValue: `700 22px ${FONT_MONO}`,
   sectionTitle: `700 21px ${FONT_SANS}`,
   metricLabel: `400 14px ${FONT_SANS}`,
-  metricValue: `600 18px ${FONT_SANS}`,
-  metricMono: `700 21px ${FONT_MONO}`,
+  metricMono: `700 20px ${FONT_MONO}`,
   bodyRegular: `400 16px ${FONT_SANS}`,
   bodyBold: `600 16px ${FONT_SANS}`,
   bodySmall: `400 14px ${FONT_SANS}`,
@@ -466,7 +472,7 @@ const FONTS = {
 } as const;
 
 /**
- * Pass 1: Pure deterministic geometry calculation so the canvas height is allocated exactly once
+ * Pass 1: Pure deterministic geometry calculation so the canvas height is allocated once
  * with zero clipping, overlap, or bottom truncation.
  */
 export function measurePosterLayout(
@@ -478,15 +484,13 @@ export function measurePosterLayout(
   const cardWidth = logicalWidth - outerPad * 2; // 686
   const cardInnerPad = 28;
   const cardInnerWidth = cardWidth - cardInnerPad * 2; // 630
-  const sectionGap = 22;
+  const sectionGap = 20;
 
   const measureWith = (fontSpec: string): MeasureTextFn => (text: string) =>
     measure(fontSpec, text);
 
-  // Zone 1: Header card (fixed structured grid)
   const headerCardHeight = 236;
 
-  // Zone 2: Coach intake overview card
   const lifestyleLines = wrapTextLines(
     model.lifestyleBaseline,
     cardInnerWidth - 24,
@@ -503,7 +507,7 @@ export function measurePosterLayout(
     measureWith(FONTS.bodyRegular),
   );
   const fitLabLines = wrapTextLines(
-    `贝果 FitLab 配合表态：${model.fitLabComplianceLabel}`,
+    `贝果 FitLab 随手记录意愿：${model.fitLabComplianceLabel}`,
     cardInnerWidth - 32,
     measureWith(FONTS.bodySmall),
   );
@@ -513,10 +517,17 @@ export function measurePosterLayout(
       ? model.resistanceTagLabels.map((label) =>
           wrapTextLines(`• ${label}`, cardInnerWidth - 36, measureWith(FONTS.bodySmall)),
         )
-      : [wrapTextLines('• 当前生活作息与记录配合条件良好，执行阻力较低。', cardInnerWidth - 36, measureWith(FONTS.bodySmall))];
+      : [
+          wrapTextLines(
+            '• 平时作息、饮食和配合记录的条件都比较顺手，起步很省心。',
+            cardInnerWidth - 36,
+            measureWith(FONTS.bodySmall),
+          ),
+        ];
 
   const biometricsGridHeight = 178;
-  const lifestyleBoxHeight = 28 + lifestyleLines.length * 22 + 8 + dietLines.length * 22 + 16;
+  const lifestyleBoxHeight =
+    28 + lifestyleLines.length * 22 + 8 + dietLines.length * 22 + 16;
   const expectationBoxHeight = 82 + expectationDetailLines.length * 25 + 18;
   const resistanceTagsTotalHeight = resistanceTagLines.reduce(
     (sum, lines) => sum + lines.length * 22 + 6,
@@ -527,7 +538,7 @@ export function measurePosterLayout(
 
   const summaryCardHeight =
     cardInnerPad +
-    36 + // section title
+    36 +
     14 +
     biometricsGridHeight +
     14 +
@@ -538,9 +549,8 @@ export function measurePosterLayout(
     resistanceBoxHeight +
     cardInnerPad;
 
-  // Zone 3: PAR-Q+ & chronic joint focus card
   const jointAreasLines = wrapTextLines(
-    `重点关注部位：${model.jointAreasText}`,
+    `第一节课重点留意部位：${model.jointAreasText}`,
     cardInnerWidth - 32,
     measureWith(FONTS.bodyBold),
   );
@@ -560,15 +570,8 @@ export function measurePosterLayout(
     18;
 
   const safetyCardHeight =
-    cardInnerPad +
-    36 + // section title
-    14 +
-    52 + // PAR-Q+ green banner
-    14 +
-    jointBoxHeight +
-    cardInnerPad;
+    cardInnerPad + 36 + 14 + 52 + 14 + jointBoxHeight + cardInnerPad;
 
-  // Zone 4: Clauses receipt card
   const clauseLayouts: PosterClauseLayout[] = model.clauses.map((clause) => {
     const headerLines = wrapTextLines(
       clause.header,
@@ -590,13 +593,8 @@ export function measurePosterLayout(
     0,
   );
   const clausesCardHeight =
-    cardInnerPad +
-    36 + // section title
-    16 +
-    clausesBodyHeight +
-    cardInnerPad;
+    cardInnerPad + 36 + 16 + clausesBodyHeight + cardInnerPad;
 
-  // Bottom disclaimer
   const disclaimerLines = wrapTextLines(
     model.disclaimer,
     cardInnerWidth - 24,
@@ -663,7 +661,11 @@ function drawRoundedRectPath(
   ctx.closePath();
 }
 
-function drawGlassBox(
+/**
+ * Draws clean solid-fill frosted-style vector cards with top specular highlight lines.
+ * Avoiding per-pixel smooth gradients keeps lossless PNG size well below 1.5 MB at 1500px width.
+ */
+function drawCrispGlassBox(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -671,31 +673,25 @@ function drawGlassBox(
   height: number,
   options: {
     radius?: number;
-    fillTop?: string;
-    fillBottom?: string;
+    fill?: string;
     stroke?: string;
     topHighlight?: string;
   } = {},
 ): void {
   const radius = options.radius ?? 20;
-  const grad = ctx.createLinearGradient(x, y, x, y + height);
-  grad.addColorStop(0, options.fillTop ?? 'rgba(255, 255, 255, 0.062)');
-  grad.addColorStop(1, options.fillBottom ?? 'rgba(255, 255, 255, 0.025)');
-
   drawRoundedRectPath(ctx, x, y, width, height, radius);
-  ctx.fillStyle = grad;
+  ctx.fillStyle = options.fill ?? '#0D1322';
   ctx.fill();
 
-  ctx.strokeStyle = options.stroke ?? 'rgba(255, 255, 255, 0.12)';
+  ctx.strokeStyle = options.stroke ?? '#232D42';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Subtle top glass rim specular highlight
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(x + radius, y + 1);
   ctx.lineTo(x + width - radius, y + 1);
-  ctx.strokeStyle = options.topHighlight ?? 'rgba(255, 255, 255, 0.16)';
+  ctx.strokeStyle = options.topHighlight ?? '#33415C';
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.restore();
@@ -709,9 +705,9 @@ function drawSectionHeading(
   title: string,
 ): void {
   drawRoundedRectPath(ctx, x, y, 36, 26, 7);
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+  ctx.fillStyle = '#0F293D';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+  ctx.strokeStyle = '#1E5B7D';
   ctx.lineWidth = 1;
   ctx.stroke();
 
@@ -723,10 +719,13 @@ function drawSectionHeading(
   ctx.font = FONTS.sectionTitle;
   ctx.fillStyle = '#F8FAFC';
   ctx.fillText(title, x + 46, y + 13.5);
+  ctx.textBaseline = 'top';
 }
 
 export interface PosterExportArtifact {
-  pngDataUrl: string;
+  imageUrl: string;
+  isObjectUrl: boolean;
+  sizeBytes: number;
   digestCode: string;
   timestampISO: string;
   formattedTime: string;
@@ -737,24 +736,77 @@ export interface PosterExportArtifact {
   fileName: string;
 }
 
+export function revokePosterArtifact(artifact: PosterExportArtifact | null): void {
+  if (
+    artifact?.isObjectUrl &&
+    typeof URL !== 'undefined' &&
+    typeof URL.revokeObjectURL === 'function'
+  ) {
+    URL.revokeObjectURL(artifact.imageUrl);
+  }
+}
+
+function estimateBase64Bytes(dataUrl: string): number {
+  const commaIndex = dataUrl.indexOf(',');
+  const base64 = commaIndex >= 0 ? dataUrl.slice(commaIndex + 1) : dataUrl;
+  const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
+  return Math.max(0, Math.floor((base64.length * 3) / 4) - padding);
+}
+
+function exportCanvasToArtifactUrl(
+  canvas: HTMLCanvasElement,
+): Promise<{ imageUrl: string; isObjectUrl: boolean; sizeBytes: number }> {
+  if (
+    typeof canvas.toBlob === 'function' &&
+    typeof URL !== 'undefined' &&
+    typeof URL.createObjectURL === 'function'
+  ) {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (blob && blob.size > 0) {
+          resolve({
+            imageUrl: URL.createObjectURL(blob),
+            isObjectUrl: true,
+            sizeBytes: blob.size,
+          });
+          return;
+        }
+        const fallbackUrl = canvas.toDataURL('image/png');
+        resolve({
+          imageUrl: fallbackUrl,
+          isObjectUrl: false,
+          sizeBytes: estimateBase64Bytes(fallbackUrl),
+        });
+      }, 'image/png');
+    });
+  }
+
+  const fallbackUrl = canvas.toDataURL('image/png');
+  return Promise.resolve({
+    imageUrl: fallbackUrl,
+    isObjectUrl: false,
+    sizeBytes: estimateBase64Bytes(fallbackUrl),
+  });
+}
+
 /**
- * Pass 2: Renders the complete 4-zone high-DPI confirmation poster onto an offscreen native
- * HTML5 Canvas 2D context (750px logical width × scale 2 = 1500px physical PNG).
+ * Pass 2: Renders the complete high-DPI confirmation poster onto native Canvas 2D
+ * (750px logical width × scale 2 = 1500px physical PNG) using clean flat glass palettes
+ * and exports via canvas.toBlob + URL.createObjectURL so file size stays well below 1.5 MB.
  */
-export function renderAssessmentPosterPng(
+export async function renderAssessmentPosterPng(
   input: PosterRenderInput,
-): PosterExportArtifact {
+): Promise<PosterExportArtifact> {
   if (typeof document === 'undefined') {
     throw new Error('Canvas rendering requires a browser DOM environment.');
   }
 
   const model = buildPosterRenderModel(input);
 
-  // Measure using an offscreen scratch context for exact font glyph metrics
   const measureCanvas = document.createElement('canvas');
   const measureCtx = measureCanvas.getContext('2d');
   if (!measureCtx) {
-    throw new Error('Unable to acquire 2D canvas context for layout measurement.');
+    throw new Error('无法初始化画布，请刷新页面后重试。');
   }
 
   const measureProvider: FontMeasureProvider = (fontSpec, text) => {
@@ -768,61 +820,35 @@ export function renderAssessmentPosterPng(
   canvas.width = Math.round(layout.logicalWidth * POSTER_SCALE);
   canvas.height = Math.round(layout.totalHeight * POSTER_SCALE);
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) {
-    throw new Error('Unable to acquire 2D canvas context for poster rendering.');
+    throw new Error('无法初始化长图绘制环境，请换用系统自带浏览器重试。');
   }
 
   ctx.scale(POSTER_SCALE, POSTER_SCALE);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
 
-  // 1. Deep void dark background + low-opacity atmospheric nebula radial glows
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, layout.totalHeight);
-  bgGrad.addColorStop(0, '#06080F');
-  bgGrad.addColorStop(0.5, '#0A1020');
-  bgGrad.addColorStop(1, '#060912');
-  ctx.fillStyle = bgGrad;
+  // Clean uniform deep-void backdrop (eliminates PNG gradient bloat while maintaining crisp dark luxury)
+  ctx.fillStyle = '#060912';
   ctx.fillRect(0, 0, layout.logicalWidth, layout.totalHeight);
 
-  const cyanGlow = ctx.createRadialGradient(120, 120, 10, 120, 120, 420);
-  cyanGlow.addColorStop(0, 'rgba(56, 189, 248, 0.13)');
-  cyanGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-  ctx.fillStyle = cyanGlow;
-  ctx.fillRect(0, 0, layout.logicalWidth, 640);
-
-  const indigoGlow = ctx.createRadialGradient(640, 320, 10, 640, 320, 400);
-  indigoGlow.addColorStop(0, 'rgba(99, 102, 241, 0.12)');
-  indigoGlow.addColorStop(1, 'rgba(99, 102, 241, 0)');
-  ctx.fillStyle = indigoGlow;
-  ctx.fillRect(0, 0, layout.logicalWidth, 800);
-
-  const amberGlow = ctx.createRadialGradient(
-    375,
-    layout.totalHeight - 180,
-    10,
-    375,
-    layout.totalHeight - 180,
-    460,
-  );
-  amberGlow.addColorStop(0, 'rgba(245, 158, 11, 0.08)');
-  amberGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
-  ctx.fillStyle = amberGlow;
-  ctx.fillRect(0, Math.max(0, layout.totalHeight - 700), layout.logicalWidth, 700);
+  // Crisp 4px top brand accent bar
+  ctx.fillStyle = '#38BDF8';
+  ctx.fillRect(0, 0, layout.logicalWidth, 4);
 
   const x0 = layout.outerPad;
   const innerX = x0 + layout.cardInnerPad;
   let cursorY = layout.outerPad;
 
   // ==================== ZONE 1: BRAND HEADER ====================
-  drawGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.headerCardHeight, {
+  drawCrispGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.headerCardHeight, {
     radius: 22,
-    fillTop: 'rgba(255, 255, 255, 0.075)',
-    fillBottom: 'rgba(255, 255, 255, 0.03)',
-    stroke: 'rgba(255, 255, 255, 0.14)',
+    fill: '#0E1526',
+    stroke: '#273552',
+    topHighlight: '#3E527A',
   });
 
-  // Top brand title + mode pill
   ctx.font = FONTS.brandTitle;
   ctx.fillStyle = '#F8FAFC';
   ctx.fillText(model.brandTitle, innerX, cursorY + 28);
@@ -838,20 +864,14 @@ export function renderAssessmentPosterPng(
   const badgeX = x0 + layout.cardWidth - layout.cardInnerPad - badgeW;
   const badgeY = cursorY + 28;
   drawRoundedRectPath(ctx, badgeX, badgeY, badgeW, 32, 16);
-  ctx.fillStyle =
-    model.mode === 'offline_1v1'
-      ? 'rgba(56, 189, 248, 0.18)'
-      : 'rgba(129, 140, 248, 0.2)';
+  ctx.fillStyle = model.mode === 'offline_1v1' ? '#102C42' : '#1E2146';
   ctx.fill();
-  ctx.strokeStyle =
-    model.mode === 'offline_1v1'
-      ? 'rgba(56, 189, 248, 0.45)'
-      : 'rgba(129, 140, 248, 0.48)';
+  ctx.strokeStyle = model.mode === 'offline_1v1' ? '#2A6D99' : '#4C51A8';
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.fillStyle = model.mode === 'offline_1v1' ? '#BAE6FD' : '#E0E7FF';
   ctx.textBaseline = 'middle';
-  ctx.fillText(model.modeBadge, badgeX + 14, badgeY + 16.5);
+  ctx.fillText(model.modeBadge, badgeX + 14, badgeY + 16);
   ctx.textBaseline = 'top';
 
   // Horizontal divider
@@ -859,47 +879,46 @@ export function renderAssessmentPosterPng(
   ctx.beginPath();
   ctx.moveTo(innerX, headerDividerY);
   ctx.lineTo(innerX + layout.cardInnerWidth, headerDividerY);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+  ctx.strokeStyle = '#1E293B';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Client Name + Generation Time + Verification Digest
+  // Client Name + Time + Record Number
   const metaY = headerDividerY + 18;
   ctx.font = FONTS.metaLabel;
   ctx.fillStyle = '#94A3B8';
-  ctx.fillText('咨询者称呼', innerX, metaY);
-  ctx.fillText('评估生成时间', innerX + 215, metaY);
+  ctx.fillText('称呼', innerX, metaY);
+  ctx.fillText('填写时间', innerX + 215, metaY);
 
   ctx.font = FONTS.metaValue;
   ctx.fillStyle = '#F8FAFC';
-  ctx.fillText(model.clientName, innerX, metaY + 24);
+  ctx.fillText(model.clientName, innerX, metaY + 24, 200);
   ctx.font = `600 17px ${FONT_MONO}`;
   ctx.fillStyle = '#E2E8F0';
   ctx.fillText(model.formattedTime, innerX + 215, metaY + 25);
 
-  // Tamper-evident Digest Box on right
+  // Record Number Box
   const digestBoxW = 200;
   const digestBoxH = 66;
   const digestBoxX = innerX + layout.cardInnerWidth - digestBoxW;
   const digestBoxY = metaY - 2;
-  drawGlassBox(ctx, digestBoxX, digestBoxY, digestBoxW, digestBoxH, {
+  drawCrispGlassBox(ctx, digestBoxX, digestBoxY, digestBoxW, digestBoxH, {
     radius: 14,
-    fillTop: 'rgba(56, 189, 248, 0.12)',
-    fillBottom: 'rgba(56, 189, 248, 0.04)',
-    stroke: 'rgba(56, 189, 248, 0.34)',
+    fill: '#0E2438',
+    stroke: '#25668F',
+    topHighlight: '#38BDF8',
   });
   ctx.font = `500 12px ${FONT_SANS}`;
   ctx.fillStyle = '#7DD3FC';
-  ctx.fillText('防篡改校验摘要码', digestBoxX + 16, digestBoxY + 12);
+  ctx.fillText('记录编号', digestBoxX + 16, digestBoxY + 12);
   ctx.font = FONTS.digestValue;
   ctx.fillStyle = '#F8FAFC';
   ctx.fillText(model.digestCode, digestBoxX + 16, digestBoxY + 32);
 
-  // Privacy footnote in header
   ctx.font = `400 12.5px ${FONT_SANS}`;
   ctx.fillStyle = '#64748B';
   ctx.fillText(
-    '本地内存实时核算生成 · 零云端留存 · 请完整核对下方条款回执',
+    '手机本地生成 · 不上传服务器 · 请核对下方已同意的上课约定',
     innerX,
     cursorY + layout.headerCardHeight - 28,
   );
@@ -907,18 +926,21 @@ export function renderAssessmentPosterPng(
   cursorY += layout.headerCardHeight + layout.sectionGap;
 
   // ==================== ZONE 2: COACH INTAKE OVERVIEW ====================
-  drawGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.summaryCardHeight, {
+  drawCrispGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.summaryCardHeight, {
     radius: 22,
+    fill: '#0C1220',
+    stroke: '#222D44',
+    topHighlight: '#334260',
   });
 
   let y = cursorY + layout.cardInnerPad;
-  drawSectionHeading(ctx, innerX, y, '01', '教练接单速览 · 体征与执行审计');
+  drawSectionHeading(ctx, innerX, y, '01', '教练课前了解速览');
   y += 36 + 14;
 
-  // 2x2 Biometrics Grid
   const colGap = 14;
   const cellW = (layout.cardInnerWidth - colGap) / 2;
   const cellH = 82;
+  const cellTextMaxW = cellW - 28;
   const cells: ReadonlyArray<{
     label: string;
     value: string;
@@ -926,28 +948,28 @@ export function renderAssessmentPosterPng(
     mono?: boolean;
   }> = [
     {
-      label: '基础体征',
+      label: '基本情况',
       value: model.biometricsSummary,
-      sub: `视觉体脂：${model.bodyFatLabel}`,
+      sub: `目前体型：${model.bodyFatLabel}`,
     },
     {
-      label: '体重目标方向',
+      label: '体重目标',
       value: model.weightGoalSummary,
-      sub: '纯生理趋势参考，不承诺违背规律暴瘦',
+      sub: `目标：${GOAL_DIRECTION_LABELS[input.report.goalDirection]} · 不承诺极速暴瘦`,
     },
     {
-      label: 'TDEE 日常总消耗参考区间',
-      value: model.tdeeRangeText,
-      sub: model.bmrSubtext,
+      label: '每天大约消耗热量',
+      value: model.dailyCalorieRangeText,
+      sub: model.baseCalorieSubtext,
       mono: true,
     },
     {
-      label: '周期对比基线',
-      value: `期望 ${input.step1.expectedWeeks} 周 vs 建议 ${input.report.recommendedWeeksRange.min}–${input.report.recommendedWeeksRange.max} 周`,
+      label: '目标时间对比',
+      value: `期望 ${input.step1.expectedWeeks} 周 vs 建议 ${input.report.recommendedWeeksRange.min} ~ ${input.report.recommendedWeeksRange.max} 周`,
       sub:
         model.expectationStatus === 'unrealistic_fast'
-          ? '状态：预期过快（需课前面谈校准）'
-          : '状态：符合生理安全速率区间',
+          ? '提醒：时间定得偏紧，建议当面聊聊'
+          : '状态：时间安排在稳妥范围内',
     },
   ];
 
@@ -956,25 +978,25 @@ export function renderAssessmentPosterPng(
     const row = Math.floor(idx / 2);
     const cx = innerX + col * (cellW + colGap);
     const cy = y + row * (cellH + 14);
-    drawGlassBox(ctx, cx, cy, cellW, cellH, {
+    drawCrispGlassBox(ctx, cx, cy, cellW, cellH, {
       radius: 14,
-      fillTop: 'rgba(255, 255, 255, 0.045)',
-      fillBottom: 'rgba(255, 255, 255, 0.02)',
-      stroke: 'rgba(255, 255, 255, 0.09)',
+      fill: '#121A2C',
+      stroke: '#23304A',
+      topHighlight: '#304163',
     });
 
     ctx.font = FONTS.metricLabel;
     ctx.fillStyle = '#94A3B8';
-    ctx.fillText(cell.label, cx + 14, cy + 12);
+    ctx.fillText(cell.label, cx + 14, cy + 12, cellTextMaxW);
 
-    ctx.font = cell.mono ? FONTS.metricMono : `600 16.5px ${FONT_SANS}`;
+    ctx.font = cell.mono ? FONTS.metricMono : `600 16px ${FONT_SANS}`;
     ctx.fillStyle = cell.mono ? '#7DD3FC' : '#F8FAFC';
-    ctx.fillText(cell.value, cx + 14, cy + 33);
+    ctx.fillText(cell.value, cx + 14, cy + 33, cellTextMaxW);
 
     if (cell.sub) {
-      ctx.font = `400 12.5px ${FONT_SANS}`;
+      ctx.font = `400 12px ${FONT_SANS}`;
       ctx.fillStyle = '#94A3B8';
-      ctx.fillText(cell.sub, cx + 14, cy + 59);
+      ctx.fillText(cell.sub, cx + 14, cy + 59, cellTextMaxW);
     }
   });
 
@@ -987,16 +1009,16 @@ export function renderAssessmentPosterPng(
     8 +
     layout.wrapped.dietLines.length * 22 +
     16;
-  drawGlassBox(ctx, innerX, y, layout.cardInnerWidth, lifestyleBoxH, {
+  drawCrispGlassBox(ctx, innerX, y, layout.cardInnerWidth, lifestyleBoxH, {
     radius: 14,
-    fillTop: 'rgba(255, 255, 255, 0.035)',
-    fillBottom: 'rgba(255, 255, 255, 0.015)',
-    stroke: 'rgba(255, 255, 255, 0.08)',
+    fill: '#101726',
+    stroke: '#202B40',
+    topHighlight: '#2B3A54',
   });
   let ly = y + 14;
   ctx.font = `600 13px ${FONT_SANS}`;
   ctx.fillStyle = '#94A3B8';
-  ctx.fillText('日常活动、训练频率与饮食画像', innerX + 14, ly);
+  ctx.fillText('日常活动、运动习惯与吃喝情况', innerX + 14, ly);
   ly += 20;
   ctx.font = FONTS.bodySmall;
   ctx.fillStyle = '#E2E8F0';
@@ -1012,15 +1034,14 @@ export function renderAssessmentPosterPng(
   }
   y += lifestyleBoxH + 16;
 
-  // Expectation feasibility highlight box
+  // Goal timeline check box
   const isFast = model.expectationStatus === 'unrealistic_fast';
   const expectationBoxH = 82 + layout.wrapped.expectationDetailLines.length * 25 + 18;
-  drawGlassBox(ctx, innerX, y, layout.cardInnerWidth, expectationBoxH, {
+  drawCrispGlassBox(ctx, innerX, y, layout.cardInnerWidth, expectationBoxH, {
     radius: 16,
-    fillTop: isFast ? 'rgba(245, 158, 11, 0.18)' : 'rgba(16, 185, 129, 0.13)',
-    fillBottom: isFast ? 'rgba(245, 158, 11, 0.07)' : 'rgba(16, 185, 129, 0.04)',
-    stroke: isFast ? 'rgba(251, 191, 36, 0.55)' : 'rgba(52, 211, 153, 0.38)',
-    topHighlight: isFast ? 'rgba(254, 243, 199, 0.28)' : 'rgba(209, 250, 229, 0.22)',
+    fill: isFast ? '#221A0E' : '#0D211B',
+    stroke: isFast ? '#B4781A' : '#1E6E54',
+    topHighlight: isFast ? '#F59E0B' : '#34D399',
   });
 
   ctx.font = `700 17px ${FONT_SANS}`;
@@ -1044,29 +1065,29 @@ export function renderAssessmentPosterPng(
   }
   y += expectationBoxH + 16;
 
-  // Execution resistance & FitLab compliance box
-  const resistanceColor =
+  // Daily difficulty & FitLab willingness box
+  const resistancePalette =
     model.resistanceLevel === 'high'
       ? {
-          fillTop: 'rgba(225, 29, 72, 0.14)',
-          fillBottom: 'rgba(159, 18, 57, 0.05)',
-          stroke: 'rgba(251, 113, 133, 0.4)',
-          badgeFill: 'rgba(244, 63, 94, 0.24)',
+          fill: '#23121A',
+          stroke: '#8F2B48',
+          topHighlight: '#FB7185',
+          badgeFill: '#4C1829',
           badgeText: '#FECDD3',
         }
       : model.resistanceLevel === 'medium'
         ? {
-            fillTop: 'rgba(245, 158, 11, 0.12)',
-            fillBottom: 'rgba(245, 158, 11, 0.04)',
-            stroke: 'rgba(251, 191, 36, 0.34)',
-            badgeFill: 'rgba(245, 158, 11, 0.22)',
+            fill: '#1F1A10',
+            stroke: '#8B651D',
+            topHighlight: '#FBBF24',
+            badgeFill: '#423012',
             badgeText: '#FDE68A',
           }
         : {
-            fillTop: 'rgba(16, 185, 129, 0.11)',
-            fillBottom: 'rgba(16, 185, 129, 0.035)',
-            stroke: 'rgba(52, 211, 153, 0.3)',
-            badgeFill: 'rgba(16, 185, 129, 0.22)',
+            fill: '#0D201A',
+            stroke: '#1E684E',
+            topHighlight: '#34D399',
+            badgeFill: '#123A2C',
             badgeText: '#A7F3D0',
           };
 
@@ -1077,26 +1098,25 @@ export function renderAssessmentPosterPng(
   const resistanceBoxH =
     54 + layout.wrapped.fitLabLines.length * 22 + 12 + resistanceTagsTotalH + 16;
 
-  drawGlassBox(ctx, innerX, y, layout.cardInnerWidth, resistanceBoxH, {
+  drawCrispGlassBox(ctx, innerX, y, layout.cardInnerWidth, resistanceBoxH, {
     radius: 16,
-    fillTop: resistanceColor.fillTop,
-    fillBottom: resistanceColor.fillBottom,
-    stroke: resistanceColor.stroke,
+    fill: resistancePalette.fill,
+    stroke: resistancePalette.stroke,
+    topHighlight: resistancePalette.topHighlight,
   });
 
   ctx.font = `700 16px ${FONT_SANS}`;
   ctx.fillStyle = '#F8FAFC';
-  ctx.fillText('执行阻力审计与贝果 FitLab 配合度', innerX + 16, y + 18);
+  ctx.fillText('日常配合难度与贝果 FitLab 记录意愿', innerX + 16, y + 18);
 
-  // Resistance level badge on top-right of sub-box
   ctx.font = `700 13.5px ${FONT_SANS}`;
-  const rLabel = `评级：${model.resistanceLevelLabel}`;
+  const rLabel = `配合难度：${model.resistanceLevelLabel}`;
   const rBadgeW = ctx.measureText(rLabel).width + 22;
   const rBadgeX = innerX + layout.cardInnerWidth - 16 - rBadgeW;
   drawRoundedRectPath(ctx, rBadgeX, y + 14, rBadgeW, 26, 13);
-  ctx.fillStyle = resistanceColor.badgeFill;
+  ctx.fillStyle = resistancePalette.badgeFill;
   ctx.fill();
-  ctx.fillStyle = resistanceColor.badgeText;
+  ctx.fillStyle = resistancePalette.badgeText;
   ctx.textBaseline = 'middle';
   ctx.fillText(rLabel, rBadgeX + 11, y + 27.5);
   ctx.textBaseline = 'top';
@@ -1121,31 +1141,32 @@ export function renderAssessmentPosterPng(
 
   cursorY += layout.summaryCardHeight + layout.sectionGap;
 
-  // ==================== ZONE 3: PAR-Q+ & JOINT FOCUS ====================
-  drawGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.safetyCardHeight, {
+  // ==================== ZONE 3: SAFETY & SORE AREAS ====================
+  drawCrispGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.safetyCardHeight, {
     radius: 22,
+    fill: '#0C1220',
+    stroke: '#222D44',
+    topHighlight: '#334260',
   });
 
   y = cursorY + layout.cardInnerPad;
-  drawSectionHeading(ctx, innerX, y, '02', '运动安全与首课伤病重点关注栏');
+  drawSectionHeading(ctx, innerX, y, '02', '身体安全与伤病留意点');
   y += 36 + 14;
 
-  // PAR-Q+ Green Banner
-  drawGlassBox(ctx, innerX, y, layout.cardInnerWidth, 52, {
+  drawCrispGlassBox(ctx, innerX, y, layout.cardInnerWidth, 52, {
     radius: 14,
-    fillTop: 'rgba(16, 185, 129, 0.18)',
-    fillBottom: 'rgba(16, 185, 129, 0.08)',
-    stroke: 'rgba(52, 211, 153, 0.46)',
+    fill: '#0E2920',
+    stroke: '#247A5C',
+    topHighlight: '#34D399',
   });
-  ctx.font = `700 17px ${FONT_SANS}`;
+  ctx.font = `700 16.5px ${FONT_SANS}`;
   ctx.fillStyle = '#A7F3D0';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`✓ ${model.parqSummaryLine}`, innerX + 18, y + 26.5);
+  ctx.fillText(`✓ ${model.safetySummaryLine}`, innerX + 18, y + 26.5);
   ctx.textBaseline = 'top';
 
   y += 52 + 14;
 
-  // Chronic joints & notes box
   const jointBoxH =
     24 +
     layout.wrapped.jointAreasLines.length * 24 +
@@ -1153,11 +1174,11 @@ export function renderAssessmentPosterPng(
       ? 10 + layout.wrapped.jointNotesLines.length * 22
       : 0) +
     18;
-  drawGlassBox(ctx, innerX, y, layout.cardInnerWidth, jointBoxH, {
+  drawCrispGlassBox(ctx, innerX, y, layout.cardInnerWidth, jointBoxH, {
     radius: 14,
-    fillTop: 'rgba(255, 255, 255, 0.04)',
-    fillBottom: 'rgba(255, 255, 255, 0.018)',
-    stroke: 'rgba(255, 255, 255, 0.09)',
+    fill: '#121A2C',
+    stroke: '#23304A',
+    topHighlight: '#304163',
   });
 
   let jy = y + 18;
@@ -1179,9 +1200,12 @@ export function renderAssessmentPosterPng(
 
   cursorY += layout.safetyCardHeight + layout.sectionGap;
 
-  // ==================== ZONE 4: 5 CLAUSES RECEIPT ====================
-  drawGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.clausesCardHeight, {
+  // ==================== ZONE 4: 5 AGREED CLAUSES ====================
+  drawCrispGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.clausesCardHeight, {
     radius: 22,
+    fill: '#0C1220',
+    stroke: '#222D44',
+    topHighlight: '#334260',
   });
 
   y = cursorY + layout.cardInnerPad;
@@ -1190,16 +1214,16 @@ export function renderAssessmentPosterPng(
     innerX,
     y,
     '03',
-    `服务边界已阅确认回执（${model.modeBadge} · 5/5 逐项勾选）`,
+    `已阅读并同意的上课约定（${model.modeBadge} · 5/5 逐条勾选）`,
   );
   y += 36 + 16;
 
   layout.wrapped.clauseLayouts.forEach((clauseLayout, idx) => {
-    drawGlassBox(ctx, innerX, y, layout.cardInnerWidth, clauseLayout.height, {
+    drawCrispGlassBox(ctx, innerX, y, layout.cardInnerWidth, clauseLayout.height, {
       radius: 14,
-      fillTop: 'rgba(255, 255, 255, 0.042)',
-      fillBottom: 'rgba(255, 255, 255, 0.018)',
-      stroke: 'rgba(255, 255, 255, 0.095)',
+      fill: '#111828',
+      stroke: '#233048',
+      topHighlight: '#2E3F5E',
     });
 
     let cy = y + 16;
@@ -1224,11 +1248,11 @@ export function renderAssessmentPosterPng(
   cursorY += layout.clausesCardHeight + layout.sectionGap;
 
   // ==================== BOTTOM DISCLAIMER ====================
-  drawGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.disclaimerHeight, {
+  drawCrispGlassBox(ctx, x0, cursorY, layout.cardWidth, layout.disclaimerHeight, {
     radius: 16,
-    fillTop: 'rgba(255, 255, 255, 0.032)',
-    fillBottom: 'rgba(255, 255, 255, 0.015)',
-    stroke: 'rgba(255, 255, 255, 0.08)',
+    fill: '#0D1322',
+    stroke: '#1E293B',
+    topHighlight: '#2B3A54',
   });
 
   let dy = cursorY + 18;
@@ -1239,12 +1263,15 @@ export function renderAssessmentPosterPng(
     dy += 22;
   }
 
-  const pngDataUrl = canvas.toDataURL('image/png');
-  const safeNameSegment = model.clientName.replace(/[^\u4e00-\u9fa5A-Za-z0-9_-]/g, '') || 'client';
+  const exported = await exportCanvasToArtifactUrl(canvas);
+  const safeNameSegment =
+    model.clientName.replace(/[^\u4e00-\u9fa5A-Za-z0-9_-]/g, '') || '学员';
   const fileName = `姜贝果课前评估-${safeNameSegment}-${model.digestCode}.png`;
 
   return {
-    pngDataUrl,
+    imageUrl: exported.imageUrl,
+    isObjectUrl: exported.isObjectUrl,
+    sizeBytes: exported.sizeBytes,
     digestCode: model.digestCode,
     timestampISO: model.timestampISO,
     formattedTime: model.formattedTime,

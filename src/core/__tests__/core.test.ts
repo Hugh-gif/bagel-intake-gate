@@ -265,7 +265,7 @@ describe('calculator — physiological feasibility, BMR/TDEE, validation & execu
       expect(refuseHigh.report.resistanceLevel).toBe('high');
       expect(refuseHigh.report.resistanceTags).toContainEqual({
         code: 'fitlab_refuse',
-        label: '排斥日常数据记录（影响远程精准调控）',
+        label: '排斥记录日常饮食体重（教练很难帮你精细调整）',
         severity: 'high',
       });
     }
@@ -306,25 +306,25 @@ describe('clauses — dual-mode dynamic clause engine & strict acceptance gate',
     expect(online).toHaveLength(5);
 
     expect(offline[0]?.id).toBe('c1');
-    expect(offline[0]?.title).toBe('排课、改期与迟到规则');
+    expect(offline[0]?.title).toBe('约课、改时间与迟到');
     expect(offline[0]?.modeScope).toBe('offline_1v1');
-    expect(offline[0]?.content).toContain('须至少提前 6 小时告知');
-    expect(offline[0]?.content).toContain('迟到超过 30 分钟享有最多 2 次包容豁免');
+    expect(offline[0]?.content).toContain('至少提前 6 小时说一声');
+    expect(offline[0]?.content).toContain('迟到超过 30 分钟，前 2 次可以理解包容');
 
     expect(online[0]?.id).toBe('c1');
-    expect(online[0]?.title).toBe('线上沟通与反馈时效');
+    expect(online[0]?.title).toBe('平时沟通与回复时间');
     expect(online[0]?.modeScope).toBe('online_monthly');
-    expect(online[0]?.content).toContain('非紧急医疗情况不设凌晨即时陪聊');
+    expect(online[0]?.content).toContain('半夜不提供即时陪聊');
 
     expect(offline[1]?.id).toBe('c2');
-    expect(offline[1]?.title).toBe('课程有效期与停课冻结');
+    expect(offline[1]?.title).toBe('课程有效期与请假暂停');
     expect(offline[1]?.modeScope).toBe('offline_1v1');
-    expect(offline[1]?.content).toContain('每 12 节课 90 天核算有效期');
+    expect(offline[1]?.content).toContain('每 12 节课的有效期统一给足 90 天');
 
     expect(online[1]?.id).toBe('c2');
-    expect(online[1]?.title).toBe('服务周期与冻结边界');
+    expect(online[1]?.title).toBe('服务时长与暂停顺延');
     expect(online[1]?.modeScope).toBe('online_monthly');
-    expect(online[1]?.content).toContain('按自然月（30 天/期）连续计算');
+    expect(online[1]?.content).toContain('按每期 30 天连续计算');
 
     // c3, c4, c5 remain identical across both modes
     for (const idx of [2, 3, 4] as const) {

@@ -54,10 +54,10 @@ const ACTIVITY_CARDS: ReadonlyArray<{
   title: string;
   detail: string;
 }> = [
-  { value: 'sedentary', title: '久坐办公为主', detail: '日均步数 < 5,000，基本室内伏案' },
-  { value: 'lightly_active', title: '轻度日常活动', detail: '日均 5,000–8,000 步或少量通勤步行' },
-  { value: 'moderately_active', title: '中度日常活动', detail: '日常站立走动较多或已有规律运动' },
-  { value: 'very_active', title: '高强度活动量', detail: '体力工作或每周高频中高强度训练' },
+  { value: 'sedentary', title: '基本坐着办公', detail: '每天大概走不到 5,000 步，平时多在室内' },
+  { value: 'lightly_active', title: '日常少量走动', detail: '每天走 5,000–8,000 步，上下班有少量步行' },
+  { value: 'moderately_active', title: '平时走动比较多', detail: '日常站立走动多，或者已经有规律运动习惯' },
+  { value: 'very_active', title: '日常体力消耗大', detail: '体力活动为主，或每周多次中高强度运动' },
 ];
 
 const DINING_CARDS: ReadonlyArray<{
@@ -65,10 +65,10 @@ const DINING_CARDS: ReadonlyArray<{
   title: string;
   detail: string;
 }> = [
-  { value: 'rarely', title: '极少外食', detail: '每周 ≤ 1 次，基本自炊或可控餐食' },
-  { value: 'sometimes', title: '偶尔外食', detail: '每周 2–3 次堂食或外卖' },
-  { value: 'often', title: '高频外食/外卖', detail: '每周 4–6 次，隐性油脂控制较难' },
-  { value: 'almost_daily', title: '几乎顿顿外食/应酬', detail: '每周 ≥ 7 次，餐饮环境变动大' },
+  { value: 'rarely', title: '基本自己做饭', detail: '每周外食不超过 1 次，平时吃什么比较可控' },
+  { value: 'sometimes', title: '偶尔外卖或下馆子', detail: '每周大概 2–3 次在外面吃或点外卖' },
+  { value: 'often', title: '经常外食或外卖', detail: '每周 4–6 次外卖或聚餐，油盐比较难控制' },
+  { value: 'almost_daily', title: '几乎顿顿外食或应酬', detail: '每周 7 次以上在外吃饭，饭局变动比较多' },
 ];
 
 const PROTEIN_CARDS: ReadonlyArray<{
@@ -78,18 +78,18 @@ const PROTEIN_CARDS: ReadonlyArray<{
 }> = [
   {
     value: 'adequate',
-    title: '日常蛋白摄入较稳定',
-    detail: '每天能规律吃到肉、蛋、奶或豆制品',
+    title: '平时爱吃肉蛋奶，每顿都有',
+    detail: '鸡鸭鱼牛瘦肉、鸡蛋或牛奶豆制品，每天基本都吃得上',
   },
   {
     value: 'inconsistent',
-    title: '蛋白摄入波动较大',
-    detail: '常以面点/米饭等主食为主，蛋白时多时少',
+    title: '正常吃，但吃不多',
+    detail: '平时米面主食占得多一些，肉蛋奶吃得不太稳定',
   },
   {
     value: 'meat_averse_or_difficult',
-    title: '日常排斥大量吃肉 / 蛋白摄入困难',
-    detail: '胃口偏小或不喜顿顿吃肉，需要替代蛋白策略',
+    title: '不太爱吃肉，吃多了觉得腻或顶得慌',
+    detail: '胃口偏小或不爱顿顿啃肉，需要更容易吃进去的蛋白搭配方式',
   },
 ];
 
@@ -100,18 +100,18 @@ const FITLAB_CARDS: ReadonlyArray<{
 }> = [
   {
     value: 'willing',
-    title: '愿意配合持续记录',
-    detail: '接受使用「贝果 FitLab」记录每日饮食、体重与睡眠恢复',
+    title: '没问题，愿意配合记录',
+    detail: '平时顺手记一下三餐、体重变化和睡眠情况，方便教练及时帮我调计划',
   },
   {
     value: 'hesitant',
-    title: '略有顾虑，需磨合',
-    detail: '担心工作繁忙难坚持，希望在教练引导下采用轻量记录方式',
+    title: '尽量记，忙起来怕偶尔忘',
+    detail: '愿意配合试试，前期希望教练教我用最省事的记法慢慢养成习惯',
   },
   {
     value: 'refuse',
-    title: '排斥日常数据记录',
-    detail: '不愿拍照或填报饮食体征（将显著影响远程精准调控效率）',
+    title: '不想记，觉得每天记录太麻烦',
+    detail: '不太想每天拍照或填记录（教练后续会很难帮你精细调整饮食和进度）',
   },
 ];
 
@@ -172,15 +172,14 @@ export function Step1AssessmentForm({
 
   return (
     <div className="space-y-5">
-      {/* Section 1.1: Identity & Core Biometrics */}
+      {/* Section 1.1: Basic Info & Goal */}
       <GlassCard className="space-y-5 p-4 sm:p-6">
         <SectionHeader
           index="01"
-          title="基础体征与阶段目标"
-          subtitle="数据仅在当前设备本地内存计算，用于核对代谢基线与目标周期合理性。"
+          title="基本情况与目标"
+          subtitle="你填的数字只在手机本地计算，用来帮你看看每天大约消耗多少热量、目标时间定得合不合理。"
         />
 
-        {/* Client Name + Biological Sex */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
@@ -188,7 +187,7 @@ export function Step1AssessmentForm({
                 htmlFor="input-client-name"
                 className="text-xs font-medium text-slate-300"
               >
-                称呼 / 昵称 <span className="text-rose-400">*</span>
+                怎么称呼你？ <span className="text-rose-400">*</span>
               </label>
               <span className="font-mono text-[11px] tabular-nums text-slate-500">
                 {draft.clientName.length}/24
@@ -200,20 +199,20 @@ export function Step1AssessmentForm({
               maxLength={24}
               value={draft.clientName}
               onChange={(e) => onUpdateDraft({ clientName: e.target.value })}
-              placeholder="例如：阿林 / 微信昵称"
+              placeholder="比如：阿林 / 你的微信昵称"
               autoComplete="off"
               className="glass-input min-h-[46px] w-full rounded-xl px-3.5 py-2.5 text-[16px] placeholder:text-slate-500"
             />
             {!isNameValid ? (
               <p className="text-xs text-amber-300/90">
-                请输入 1–24 字的称呼，将显示在确认长图顶部供教练核对。
+                请填一个 1–24 字的称呼，会印在最后给教练看的确认图顶部。
               </p>
             ) : null}
           </div>
 
           <div className="space-y-1.5">
             <span className="block text-xs font-medium text-slate-300">
-              生理性别（用于 BMR 公式与体脂参考）
+              性别（用来估算日常热量消耗与匹配体型选项）
             </span>
             <div className="grid grid-cols-2 gap-2">
               {(['male', 'female'] as const).map((sexOption) => {
@@ -230,7 +229,7 @@ export function Step1AssessmentForm({
                         : 'border-white/10 bg-white/[0.03] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200'
                     }`}
                   >
-                    {sexOption === 'male' ? '男性' : '女性'}
+                    {sexOption === 'male' ? '男生' : '女生'}
                   </button>
                 );
               })}
@@ -253,7 +252,7 @@ export function Step1AssessmentForm({
           <NumericField
             id="input-height"
             label="身高"
-            unit="cm"
+            unit="厘米"
             value={draft.heightCm}
             placeholder={`${ASSESSMENT_BOUNDS.heightCm.min}–${ASSESSMENT_BOUNDS.heightCm.max}`}
             inputMode="decimal"
@@ -262,8 +261,8 @@ export function Step1AssessmentForm({
           />
           <NumericField
             id="input-current-weight"
-            label="当前体重"
-            unit="kg"
+            label="目前体重"
+            unit="公斤"
             value={draft.currentWeightKg}
             placeholder={`${ASSESSMENT_BOUNDS.currentWeightKg.min}–${ASSESSMENT_BOUNDS.currentWeightKg.max}`}
             inputMode="decimal"
@@ -273,7 +272,7 @@ export function Step1AssessmentForm({
           <NumericField
             id="input-target-weight"
             label="目标体重"
-            unit="kg"
+            unit="公斤"
             value={draft.targetWeightKg}
             placeholder={`${ASSESSMENT_BOUNDS.targetWeightKg.min}–${ASSESSMENT_BOUNDS.targetWeightKg.max}`}
             inputMode="decimal"
@@ -282,7 +281,7 @@ export function Step1AssessmentForm({
           />
           <NumericField
             id="input-expected-weeks"
-            label="期望达成周数"
+            label="想用几周达成"
             unit="周"
             value={draft.expectedWeeks}
             placeholder={`${ASSESSMENT_BOUNDS.expectedWeeks.min}–${ASSESSMENT_BOUNDS.expectedWeeks.max}`}
@@ -292,7 +291,7 @@ export function Step1AssessmentForm({
           />
           <NumericField
             id="input-sleep-hours"
-            label="日均睡眠时长"
+            label="平时每天睡多久"
             unit="小时"
             value={draft.averageSleepHours}
             placeholder={`${ASSESSMENT_BOUNDS.averageSleepHours.min}–${ASSESSMENT_BOUNDS.averageSleepHours.max}`}
@@ -303,12 +302,12 @@ export function Step1AssessmentForm({
         </div>
       </GlassCard>
 
-      {/* Section 1.2: Visual Body Fat Range Cards (Sex-Specific) */}
+      {/* Section 1.2: Visual Body Type Selection */}
       <GlassCard className="space-y-4 p-4 sm:p-6">
         <SectionHeader
           index="02"
-          title={`视觉体脂区间参考（${draft.sex === 'male' ? '男性特征' : '女性特征'}）`}
-          subtitle="无需体脂秤数据，请对照当下镜中自然放松状态选择最接近的一档。"
+          title={`目前体型大概属于哪一类？（${draft.sex === 'male' ? '男生参考' : '女生参考'}）`}
+          subtitle="不用专门测体脂，对照平时照镜子的状态选最接近的一项就可以。"
         />
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -356,22 +355,22 @@ export function Step1AssessmentForm({
         </div>
       </GlassCard>
 
-      {/* Section 1.3: Execution Context & FitLab Compliance */}
+      {/* Section 1.3: Daily Routine, Eating & FitLab Recording */}
       <GlassCard className="space-y-5 p-4 sm:p-6">
         <SectionHeader
           index="03"
-          title="日常执行条件与记录配合度摸底"
-          subtitle="如实填写生活约束，帮助教练提前预判执行阻力并制定可持续方案。"
+          title="平时作息、吃喝与记录习惯"
+          subtitle="如实选最接近自己生活节奏的选项，方便教练提前帮你避开不好坚持的坑。"
         />
 
         {/* Weekly Training Sessions */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-300">
-              每周可稳定投入训练次数
+              每周大概能抽出几天来训练？
             </span>
             <span className="font-mono text-xs tabular-nums text-cyan-300">
-              {draft.weeklyTrainingSessions} 次 / 周
+              每周 {draft.weeklyTrainingSessions} 次
             </span>
           </div>
           <div className="grid grid-cols-7 gap-1.5">
@@ -403,7 +402,7 @@ export function Step1AssessmentForm({
 
         {/* Daily Activity Level */}
         <OptionCardGroup
-          label="日常活动量档位（不含专项力量训练）"
+          label="平时工作和生活走动多不多？（不算专门去健身）"
           value={draft.activityLevel}
           options={ACTIVITY_CARDS}
           columns={2}
@@ -412,7 +411,7 @@ export function Step1AssessmentForm({
 
         {/* Dining Out Frequency */}
         <OptionCardGroup
-          label="外食 / 外卖 / 应酬频率"
+          label="平时点外卖、下馆子或应酬多不多？"
           value={draft.diningOutFrequency}
           options={DINING_CARDS}
           columns={2}
@@ -421,7 +420,7 @@ export function Step1AssessmentForm({
 
         {/* Protein Intake Habit */}
         <OptionCardGroup
-          label="日常蛋白质摄入习惯"
+          label="平时吃肉、鸡蛋、牛奶这类蛋白质的习惯怎么样？"
           value={draft.proteinHabit}
           options={PROTEIN_CARDS}
           columns={1}
@@ -431,11 +430,11 @@ export function Step1AssessmentForm({
         {/* FitLab Compliance */}
         <div className="space-y-2.5 border-t border-white/[0.08] pt-4">
           <div>
-            <span className="text-xs font-semibold text-slate-200">
-              贝果 FitLab 日常数据记录配合意愿
+            <span className="text-xs font-semibold leading-relaxed text-slate-200">
+              平时愿不愿意用教练的「贝果 FitLab」小工具随手记一下每天吃喝和体重？
             </span>
             <p className="mt-0.5 text-xs text-slate-400">
-              科学周期调整依赖真实饮食、体重波动与睡眠恢复反馈，而非凭感觉猜测。
+              帮你调饮食和训练不能靠猜，随手记一下能让教练根据你的实际变化及时调整。
             </p>
           </div>
           <div className="grid grid-cols-1 gap-2">
@@ -480,7 +479,7 @@ export function Step1AssessmentForm({
         </div>
       </GlassCard>
 
-      {/* Section 1.4: Real-time Physiological Feasibility & Resistance Audit Preview */}
+      {/* Section 1.4: Instant Plain-Chinese Evaluation Card */}
       {auditResult.ok ? (
         <GlassCard
           tone={
@@ -492,8 +491,8 @@ export function Step1AssessmentForm({
         >
           <SectionHeader
             index="04"
-            title="课前实时审计预览"
-            subtitle="以下结果由本地生理算法实时核算，用于课前预期对齐。"
+            title="课前评估小预览"
+            subtitle="以下结果根据你刚才填的情况在本地自动算出，帮你提前对一下预期和节奏。"
             rightSlot={
               <StatusBadge
                 tone={
@@ -503,20 +502,20 @@ export function Step1AssessmentForm({
                 }
               >
                 {auditResult.report.expectationStatus === 'unrealistic_fast'
-                  ? '预期过快 · 需面谈校准'
-                  : '预期处于生理安全区间'}
+                  ? '时间定得偏紧 · 建议面谈再聊'
+                  : '目标时间比较稳妥'}
               </StatusBadge>
             }
           />
 
-          {/* TDEE Reference Range */}
+          {/* Daily Calorie Estimate */}
           <div className="rounded-xl border border-white/10 bg-black/30 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-xs font-medium text-slate-400">
-                TDEE 日常总消耗参考区间
+                每天大约消耗热量
               </span>
               <span className="font-mono text-xs tabular-nums text-slate-400">
-                BMR 基础代谢约 {formatNumberWithComma(auditResult.report.bmrKcal)} kcal
+                基础代谢估算约 {formatNumberWithComma(auditResult.report.bmrKcal)} 千卡
               </span>
             </div>
             <p
@@ -524,19 +523,19 @@ export function Step1AssessmentForm({
               className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-mono text-[22px] font-bold tracking-tight tabular-nums text-cyan-200 sm:text-3xl"
             >
               <span>
-                {formatNumberWithComma(auditResult.report.tdeeRangeKcal.min)} –{' '}
+                {formatNumberWithComma(auditResult.report.tdeeRangeKcal.min)} ~{' '}
                 {formatNumberWithComma(auditResult.report.tdeeRangeKcal.max)}
               </span>
               <span className="whitespace-nowrap text-xs font-normal text-slate-400 sm:text-sm">
-                kcal / 天
+                千卡
               </span>
             </p>
             <p className="mt-2 text-xs leading-relaxed text-slate-400">
-              仅作排课能量基线参考，具体宏量营养素调控方案于正式合作后在贝果 FitLab 内动态下发。
+              这只是根据身高体重估算的日常消耗参考；具体每天怎么吃、吃多少，正式开始后会在贝果 FitLab 里根据你的身体反馈随时调整。
             </p>
           </div>
 
-          {/* Physiological Timeline Feasibility */}
+          {/* Goal Timeline Check */}
           <div
             id="audit-expectation-card"
             className={`rounded-xl border p-4 ${
@@ -553,12 +552,12 @@ export function Step1AssessmentForm({
                   <IconShieldCheck className="h-4 w-4 shrink-0 text-emerald-300" />
                 )}
                 <span className="text-sm font-semibold text-slate-100">
-                  目标周期生理可行性（{GOAL_DIRECTION_LABELS[auditResult.report.goalDirection]}）
+                  目标时间合不合理（{GOAL_DIRECTION_LABELS[auditResult.report.goalDirection]}）
                 </span>
               </div>
               <span className="font-mono text-xs tabular-nums text-slate-200">
-                期望 {draft.expectedWeeks} 周 vs 科学建议{' '}
-                {auditResult.report.recommendedWeeksRange.min}–
+                期望 {draft.expectedWeeks} 周 vs 建议{' '}
+                {auditResult.report.recommendedWeeksRange.min} ~{' '}
                 {auditResult.report.recommendedWeeksRange.max} 周
               </span>
             </div>
@@ -567,16 +566,16 @@ export function Step1AssessmentForm({
             </p>
             {auditResult.report.expectationStatus === 'unrealistic_fast' ? (
               <p className="mt-2 text-xs text-amber-200/90">
-                说明：该预警不会阻断您进入下一步，但会在发给姜教练的确认长图上醒目标记「预期过快·需面谈校准」，便于首课前直接对齐真实节奏。
+                说明：这不会拦着你进入下一步，只是会在最后给姜教练看的确认图上标出来，方便第一节课前咱们当面聊聊怎么定更顺手。
               </p>
             ) : null}
           </div>
 
-          {/* Execution Resistance Rating & Tags */}
-          <div className="rounded-xl border border-white/10 bg-black/25 p-4 space-y-3">
+          {/* Everyday Difficulty Level & Tags */}
+          <div className="space-y-3 rounded-xl border border-white/10 bg-black/25 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold text-slate-100">
-                执行阻力评级与关键制约点
+                日常配合难度
               </span>
               <StatusBadge
                 tone={
@@ -608,7 +607,7 @@ export function Step1AssessmentForm({
               </ul>
             ) : (
               <p className="text-xs leading-relaxed text-emerald-200/90">
-                当前外食频率、睡眠恢复、蛋白摄入及贝果 FitLab 记录配合意愿均处于较佳状态，预期执行阻力较低。
+                平时作息、吃喝习惯和配合记录意愿都很不错，跟着练起来会比较顺手。
               </p>
             )}
           </div>
@@ -617,7 +616,7 @@ export function Step1AssessmentForm({
         <GlassCard tone="amber" className="space-y-2.5 p-4 sm:p-5">
           <div className="flex items-center gap-2 text-amber-200">
             <IconAlertTriangle className="h-4 w-4 shrink-0" />
-            <h3 className="text-sm font-semibold">请先修正超出合理范围的体征数值</h3>
+            <h3 className="text-sm font-semibold">请先改一下超出正常范围的数字</h3>
           </div>
           <ul className="list-disc space-y-1 pl-5 text-xs text-amber-100/90">
             {auditResult.errors.map((err) => (
@@ -640,15 +639,15 @@ export function Step1AssessmentForm({
               : 'cursor-not-allowed border border-white/10 bg-white/[0.04] text-slate-500'
           }`}
         >
-          <span>下一步：健康风险筛查与合作说明确认</span>
+          <span>下一步：核对身体安全与上课约定</span>
           <IconArrowRight className="h-4 w-4 shrink-0" />
         </button>
 
         {!canProceed ? (
           <p className="text-center text-xs text-slate-400">
             {!isNameValid
-              ? '请先在上方填写您的称呼（1–24 字）后进入下一步。'
-              : '请先修正标红字段，确保全部体征数值合法后进入下一步。'}
+              ? '请先在上面填一下怎么称呼你（1–24 字），就可以进入下一步。'
+              : '请先改一下标红的数字，全部填好就可以进入下一步。'}
           </p>
         ) : null}
       </div>
@@ -693,7 +692,7 @@ function NumericField({
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className={`glass-input min-h-[46px] w-full rounded-xl py-2.5 pl-3 pr-11 font-mono text-[16px] tabular-nums placeholder:font-sans placeholder:text-xs placeholder:text-slate-500 ${
+          className={`glass-input min-h-[46px] w-full rounded-xl py-2.5 pl-3 pr-12 font-mono text-[16px] tabular-nums placeholder:font-sans placeholder:text-xs placeholder:text-slate-500 ${
             error ? 'border-rose-400/60 focus:border-rose-400' : ''
           }`}
         />

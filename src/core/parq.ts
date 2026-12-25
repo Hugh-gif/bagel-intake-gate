@@ -8,58 +8,58 @@ export const PARQ_QUESTIONS: readonly ParqQuestion[] = [
   {
     id: 'q1',
     order: 1,
-    category: '心血管医嘱限制',
-    text: '医生是否曾告知您患有心脏或心血管疾病，且仅能进行经医生许可的身体活动？',
+    category: '心脏与医嘱',
+    text: '医生有没有说过你的心脏有问题，或者叮嘱过你只能做医生允许的运动？',
   },
   {
     id: 'q2',
     order: 2,
-    category: '运动胸痛',
-    text: '您在进行身体活动或运动过程中，是否曾感到胸部疼痛或压迫感？',
+    category: '运动时胸口不适',
+    text: '平时运动的时候，胸口会不会觉得疼或发闷？',
   },
   {
     id: 'q3',
     order: 3,
-    category: '近一月静息胸痛',
-    text: '在过去一个月内，您是否在未进行身体活动（静息状态）时出现过胸痛？',
+    category: '没运动时胸口疼',
+    text: '最近一个月里，没运动坐着不动的时候，有没有出现过胸口疼？',
   },
   {
     id: 'q4',
     order: 4,
-    category: '头晕或失去意识',
-    text: '您是否曾因头晕而失去平衡，或在过去 12 个月内出现过晕厥/失去意识？',
+    category: '头晕或眼前发黑',
+    text: '有没有因为头晕站不稳摔倒过，或者突然眼前发黑失去意识？',
   },
   {
     id: 'q5',
     order: 5,
-    category: '运动加重型急性骨骼关节病变',
-    text: '您是否存在会因身体活动加重病情的急性骨骼、关节或脊柱损伤/病变？',
+    category: '骨头或关节伤病',
+    text: '身上有没有一动就会更疼的骨头或关节伤病？',
   },
   {
     id: 'q6',
     order: 6,
-    category: '高血压/心脏药物处方',
-    text: '您目前是否因高血压或心脏疾病正在遵医嘱服用处方药物？',
+    category: '血压或心脏用药',
+    text: '目前有没有因为高血压或心脏问题在吃医生开的药？',
   },
   {
     id: 'q7',
     order: 7,
-    category: '其他已知运动医学禁忌',
-    text: '您是否知晓自身存在任何其他不宜参与常规力量或有氧训练的医学禁忌？',
+    category: '其他不适合运动的情况',
+    text: '还有没有其他你自己知道不适合运动的情况？',
   },
 ] as const;
 
 export const PARQ_MEDICAL_HOLD_MESSAGE =
-  '您已在 PAR-Q+ 临床运动安全红线筛查中触发至少一项阳性（“是”）提示。基于运动安全底线，当前已锁定协议确认与方案生成资格；请先前往正规医院心内科/运动医学科完成专业临床评估，取得医生书面运动许可后再重启私教评估流程。';
+  '为了你的安全着想，只要上面有一项选了「是」，建议先去医院让医生确认一下目前适不适合做力量或有氧训练。等医生确认没问题了我们再排课，现在暂时没法生成确认图哦。';
 
 export const PARQ_INCOMPLETE_MESSAGE =
-  '请先如实完成全部 7 项 PAR-Q+ 运动安全筛查问答，方可进入协议确认与核验环节。';
+  '请先把上面 7 个身体健康问题都选完「是」或「否」，再继续确认上课约定。';
 
 export const PARQ_CLEARED_MESSAGE =
-  '全部 7 项 PAR-Q+ 核心安全筛查均无阳性红线提示，可继续完成服务边界条款确认。';
+  '这 7 项运动前健康核对都选了「否」，目前没有需要暂停训练的安全提醒，可以继续确认下面的上课约定。';
 
 /**
- * Evaluates the 7 standard PAR-Q+ clinical screening answers with single-item veto logic.
+ * Evaluates the 7 standard screening answers with single-item safety hold logic.
  * - Any answer === true immediately triggers 'medical_hold' and locks protocol generation.
  * - Any missing/unanswered item (when no true flags exist) triggers 'incomplete'.
  * - Only when all 7 questions are explicitly answered false returns 'cleared'.

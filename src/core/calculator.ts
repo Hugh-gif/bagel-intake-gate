@@ -55,7 +55,7 @@ export function validateAssessmentInput(
   if (!isValidNumberInRange(input.age, ASSESSMENT_BOUNDS.age.min, ASSESSMENT_BOUNDS.age.max)) {
     errors.push({
       field: 'age',
-      message: `年龄须为 ${ASSESSMENT_BOUNDS.age.min}–${ASSESSMENT_BOUNDS.age.max} 岁之间的有效数值`,
+      message: `年龄请填 ${ASSESSMENT_BOUNDS.age.min}–${ASSESSMENT_BOUNDS.age.max} 岁之间的数字`,
     });
   }
 
@@ -68,7 +68,7 @@ export function validateAssessmentInput(
   ) {
     errors.push({
       field: 'heightCm',
-      message: `身高须为 ${ASSESSMENT_BOUNDS.heightCm.min}–${ASSESSMENT_BOUNDS.heightCm.max} cm 之间的有效数值`,
+      message: `身高请填 ${ASSESSMENT_BOUNDS.heightCm.min}–${ASSESSMENT_BOUNDS.heightCm.max} 厘米之间的数字`,
     });
   }
 
@@ -81,7 +81,7 @@ export function validateAssessmentInput(
   ) {
     errors.push({
       field: 'currentWeightKg',
-      message: `当前体重须为 ${ASSESSMENT_BOUNDS.currentWeightKg.min}–${ASSESSMENT_BOUNDS.currentWeightKg.max} kg 之间的有效数值`,
+      message: `当前体重请填 ${ASSESSMENT_BOUNDS.currentWeightKg.min}–${ASSESSMENT_BOUNDS.currentWeightKg.max} 公斤之间的数字`,
     });
   }
 
@@ -94,7 +94,7 @@ export function validateAssessmentInput(
   ) {
     errors.push({
       field: 'targetWeightKg',
-      message: `目标体重须为 ${ASSESSMENT_BOUNDS.targetWeightKg.min}–${ASSESSMENT_BOUNDS.targetWeightKg.max} kg 之间的有效数值`,
+      message: `目标体重请填 ${ASSESSMENT_BOUNDS.targetWeightKg.min}–${ASSESSMENT_BOUNDS.targetWeightKg.max} 公斤之间的数字`,
     });
   }
 
@@ -107,7 +107,7 @@ export function validateAssessmentInput(
   ) {
     errors.push({
       field: 'expectedWeeks',
-      message: `期望达成周数须为 ${ASSESSMENT_BOUNDS.expectedWeeks.min}–${ASSESSMENT_BOUNDS.expectedWeeks.max} 周之间的有效数值`,
+      message: `计划用时请填 ${ASSESSMENT_BOUNDS.expectedWeeks.min}–${ASSESSMENT_BOUNDS.expectedWeeks.max} 周之间的数字`,
     });
   }
 
@@ -120,7 +120,7 @@ export function validateAssessmentInput(
   ) {
     errors.push({
       field: 'averageSleepHours',
-      message: `平均睡眠时长须为 ${ASSESSMENT_BOUNDS.averageSleepHours.min}–${ASSESSMENT_BOUNDS.averageSleepHours.max} 小时之间的有效数值`,
+      message: `平时睡眠请填 ${ASSESSMENT_BOUNDS.averageSleepHours.min}–${ASSESSMENT_BOUNDS.averageSleepHours.max} 小时之间的数字`,
     });
   }
 
@@ -133,7 +133,7 @@ export function validateAssessmentInput(
   ) {
     errors.push({
       field: 'weeklyTrainingSessions',
-      message: `每周训练次数须为 ${ASSESSMENT_BOUNDS.weeklyTrainingSessions.min}–${ASSESSMENT_BOUNDS.weeklyTrainingSessions.max} 次之间的有效数值`,
+      message: `每周训练次数请填 ${ASSESSMENT_BOUNDS.weeklyTrainingSessions.min}–${ASSESSMENT_BOUNDS.weeklyTrainingSessions.max} 次之间的数字`,
     });
   }
 
@@ -154,7 +154,7 @@ export function calculateMifflinStJeorBmr(
 }
 
 /**
- * Computes TDEE reference interval (±8% around center estimate, rounded to nearest 10 kcal).
+ * Computes daily calorie expenditure reference interval (±8% around center estimate, rounded to nearest 10).
  */
 export function calculateTdeeRange(
   bmrRaw: number,
@@ -216,7 +216,7 @@ function evaluateGoalFeasibility(
         expectationStatus: 'unrealistic_fast',
         paceDeviationRatio,
         speedOvershootPercent,
-        expectationSummary: `期望周期（${expectedWeeks} 周）较生理安全减重下限（${minRecommendedWeeks}–${maxRecommendedWeeks} 周，按每周体重 0.5%–1.0% 推算）缩短约 ${shortenPercent}%（速率超出安全上限约 ${speedOvershootPercent}%），存在肌肉流失、代谢代偿与停训反弹高风险，建议将预期周期重新校准至科学区间。`,
+        expectationSummary: `时间定得偏紧了（期望 ${expectedWeeks} 周，比稳妥下限缩短约 ${shortenPercent}%，掉秤节奏超标约 ${speedOvershootPercent}%）。按身体正常规律，建议留出 ${minRecommendedWeeks} ~ ${maxRecommendedWeeks} 周更稳妥；掉秤太猛很容易掉肌肉、没精神或者很快反弹，后面我们可以当面聊聊怎么定更合适。`,
       };
     }
 
@@ -230,7 +230,7 @@ function evaluateGoalFeasibility(
       expectationStatus: 'realistic',
       paceDeviationRatio: 0,
       speedOvershootPercent: 0,
-      expectationSummary: `期望周期（${expectedWeeks} 周）处于科学减脂建议下限之内（参考区间 ${minRecommendedWeeks}–${maxRecommendedWeeks} 周），可在保障瘦体重与日常精力前提下稳步推进。`,
+      expectationSummary: `期望的 ${expectedWeeks} 周在稳妥范围内（建议 ${minRecommendedWeeks} ~ ${maxRecommendedWeeks} 周），照着这个节奏稳扎稳打，既能好好减脂，也能保住力气、不容易反弹。`,
     };
   }
 
@@ -263,7 +263,7 @@ function evaluateGoalFeasibility(
         expectationStatus: 'unrealistic_fast',
         paceDeviationRatio,
         speedOvershootPercent,
-        expectationSummary: `期望增重周期（${expectedWeeks} 周）较干净增肌参考下限（${minRecommendedWeeks}–${maxRecommendedWeeks} 周，按每周体重 0.25%–0.5% 推算）缩短约 ${shortenPercent}%（速率超出参考上限约 ${speedOvershootPercent}%），过快增重易导致脂肪比例大幅上升而非纯肌肉增长，建议拉长周期循序渐进。`,
+        expectationSummary: `增重时间定得偏紧了（期望 ${expectedWeeks} 周，比稳妥下限缩短约 ${shortenPercent}%，节奏偏快约 ${speedOvershootPercent}%）。按身体正常涨肌肉的规律，建议留出 ${minRecommendedWeeks} ~ ${maxRecommendedWeeks} 周更稳妥；吃得太急涨太快，多出来的往往大部分是脂肪，后面我们可以当面聊聊怎么定更合适。`,
       };
     }
 
@@ -277,7 +277,7 @@ function evaluateGoalFeasibility(
       expectationStatus: 'realistic',
       paceDeviationRatio: 0,
       speedOvershootPercent: 0,
-      expectationSummary: `期望增肌周期（${expectedWeeks} 周）符合循序渐进的体重增长规律（参考区间 ${minRecommendedWeeks}–${maxRecommendedWeeks} 周），有利于控制体脂增幅并提升瘦体重质量。`,
+      expectationSummary: `期望的 ${expectedWeeks} 周节奏比较稳妥（建议 ${minRecommendedWeeks} ~ ${maxRecommendedWeeks} 周），有利于慢慢把肌肉练扎实，同时少长多余脂肪。`,
     };
   }
 
@@ -300,7 +300,7 @@ function evaluateGoalFeasibility(
       expectationStatus: 'unrealistic_fast',
       paceDeviationRatio,
       speedOvershootPercent,
-      expectationSummary: `体态重塑与身体成分同步优化通常需要至少 ${RECOMPOSITION_MIN_WEEKS}–${RECOMPOSITION_MAX_WEEKS} 周适应期；当前期望（${expectedWeeks} 周）较最低适应周期缩短约 ${shortenPercent}%（提速约 ${speedOvershootPercent}%），短期内难以显现稳定形态改变，建议预留充足周期。`,
+      expectationSummary: `体重基本不变、想把线条练紧致通常需要留出 ${RECOMPOSITION_MIN_WEEKS} ~ ${RECOMPOSITION_MAX_WEEKS} 周才能看出明显变化；目前期望的 ${expectedWeeks} 周偏紧了（缩短约 ${shortenPercent}%，节奏偏快约 ${speedOvershootPercent}%），建议多留一点耐心和时间。`,
     };
   }
 
@@ -314,7 +314,7 @@ function evaluateGoalFeasibility(
     expectationStatus: 'realistic',
     paceDeviationRatio: 0,
     speedOvershootPercent: 0,
-    expectationSummary: `体态重塑期望周期（${expectedWeeks} 周）满足基础生理适应窗口（参考区间 ${RECOMPOSITION_MIN_WEEKS}–${RECOMPOSITION_MAX_WEEKS} 周），适合以力量渐进超负荷配合蛋白质与睡眠管理稳步改善线条。`,
+    expectationSummary: `期望的 ${expectedWeeks} 周足够身体慢慢适应和变化（建议 ${RECOMPOSITION_MIN_WEEKS} ~ ${RECOMPOSITION_MAX_WEEKS} 周），规律练力量、吃够蛋白质再睡好觉，身材线条会一步步变紧致。`,
   };
 }
 
@@ -329,14 +329,14 @@ function evaluateExecutionResistance(input: Step1AssessmentInput): {
     resistanceScore += 2;
     resistanceTags.push({
       code: 'high_dining_out',
-      label: '极高频外食/应酬（热量与隐性油脂波动大）',
+      label: '几乎顿顿外食或应酬（饭菜油盐和热量波动比较大）',
       severity: 'high',
     });
   } else if (input.diningOutFrequency === 'often') {
     resistanceScore += 1;
     resistanceTags.push({
       code: 'high_dining_out',
-      label: '高频外食/外卖（营养结构控制难度较高）',
+      label: '经常外食或应酬',
       severity: 'medium',
     });
   }
@@ -346,7 +346,7 @@ function evaluateExecutionResistance(input: Step1AssessmentInput): {
     resistanceScore += severelyShort ? 2 : 1;
     resistanceTags.push({
       code: 'insufficient_sleep',
-      label: '平均睡眠少于 6.5 小时（恢复受限且食欲易波动）',
+      label: '平时睡得偏少（不到 6.5 小时）',
       severity: severelyShort ? 'high' : 'medium',
     });
   }
@@ -355,7 +355,7 @@ function evaluateExecutionResistance(input: Step1AssessmentInput): {
     resistanceScore += 1;
     resistanceTags.push({
       code: 'protein_difficulty',
-      label: '日常排斥大量吃肉/蛋白摄入困难（易影响瘦体重保护）',
+      label: '不太爱吃肉（蛋白质容易不够）',
       severity: 'medium',
     });
   }
@@ -365,7 +365,7 @@ function evaluateExecutionResistance(input: Step1AssessmentInput): {
     resistanceScore += zeroSessions ? 2 : 1;
     resistanceTags.push({
       code: 'low_training_frequency',
-      label: '每周训练少于 2 次（难以形成稳定训练刺激）',
+      label: '每周能练的次数不到 2 次（节奏容易断档）',
       severity: zeroSessions ? 'high' : 'medium',
     });
   }
@@ -373,7 +373,7 @@ function evaluateExecutionResistance(input: Step1AssessmentInput): {
   if (input.fitLabCompliance === 'refuse') {
     resistanceTags.push({
       code: 'fitlab_refuse',
-      label: '排斥日常数据记录（影响远程精准调控）',
+      label: '排斥记录日常饮食体重（教练很难帮你精细调整）',
       severity: 'high',
     });
     return {
@@ -386,7 +386,7 @@ function evaluateExecutionResistance(input: Step1AssessmentInput): {
     resistanceScore += 1;
     resistanceTags.push({
       code: 'fitlab_hesitant',
-      label: '对贝果 FitLab 日常记录存在顾虑（需提前建立配合习惯）',
+      label: '忙起来怕忘记每天记饮食体重（前期可以从简单记法开始）',
       severity: 'medium',
     });
   }
@@ -401,7 +401,7 @@ function evaluateExecutionResistance(input: Step1AssessmentInput): {
 }
 
 /**
- * Audits physiological feasibility, TDEE reference interval, and execution resistance.
+ * Evaluates daily calorie reference range, timeline feasibility, and everyday habit friction.
  * Never outputs gram-level meal prescriptions and never throws uncaught exceptions on bad inputs.
  */
 export function auditStep1Assessment(

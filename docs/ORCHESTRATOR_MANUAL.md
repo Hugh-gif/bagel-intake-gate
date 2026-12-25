@@ -39,12 +39,12 @@
 
 | 维度 | 当前基线状态 |
 | :--- | :--- |
-| **当前版本** | `v1.0.0-p1` |
-| **当前批次** | 批次 P1 — 深色虚空毛玻璃双步递进 UI + 原生 Canvas 2D 高清 PNG 确认长图引擎 + 微信兼容预览弹窗与移动端 `375×812` 全链路核验 |
-| **Git 提交与分支状态** | `main` 分支：`94dd21c`（P0 基线固化锚点）→ `feat(p1)`（P1 完整交付提交，`src/core/` 与 `package.json` 保持零改动冻结） |
+| **当前版本** | `v1.1.0-p2` |
+| **当前批次** | 批次 P2 — 全站与确认长图“零黑话”大白话重写 + 24-bit 实心低噪 PNG 瘦身（`< 1.5 MB`）与 `canvas.toBlob`/`URL.createObjectURL` 自动释放 + `base: './'` 与 GitHub Pages 自动部署工作流 |
+| **Git 提交与分支状态** | `main` 分支：`94dd21c`（P0 基线）→ `8dd4a47`（P1 深色毛玻璃 UI 与原生 Canvas 长图）→ `feat(p2)`（P2 去黑话 + Blob 瘦身 + Pages 部署基线，`package.json`、`src/core/types.ts` 与 `src/core/digest.ts` 保持冻结零改动） |
 | **已授权生产依赖** | `react@^18.3.1`、`react-dom@^18.3.1`（冻结，零新增第三方运行时依赖） |
 | **已授权开发依赖** | `typescript`、`vite`、`@vitejs/plugin-react`、`tailwindcss`（v3）、`postcss`、`autoprefixer`、`vitest`、`@types/react`、`@types/react-dom` |
-| **质量门禁基线** | `npx tsc --noEmit` + `npx tsc -p tsconfig.node.json --noEmit` + `npx vitest run`（20/20 通过）+ `npm run build` + `375×812` 真实视口零报错零横向溢出核验 |
+| **部署与门禁基线** | `vite.config.ts` 已配置 `base: './'`，`.github/workflows/deploy-pages.yml` 在推送 `main` 时自动运行 `npm ci` + `tsc --noEmit` + `vitest run` + `npm run build` 并部署 `./dist` 至 GitHub Pages |
 
 ---
 
@@ -52,6 +52,8 @@
 
 | 编号 | 风险场景 | 根因说明 | 强制防呆规范 |
 | :--- | :--- | :--- | :--- |
-| **01** | **微信内置 WebView 导出长图失效** | 微信内置浏览器会拦截或静默忽略 `<a download>` 属性，导致直接触发文件下载的按钮在移动端微信内完全无响应或打开空白页。 | 后续长图导出功能严禁仅依赖 `<a download>`；必须使用高分屏 Canvas 生成 PNG DataURL，在模态弹窗中以标准 `<img>` 展示预览，并明确配合 **「长按图片保存到相册」** 操作引导文案。 |
-| **02** | **协议条款“一键全选”规避知情阅读** | 若前端提供“全部同意/一键全选”或默认预勾选条款，会导致高客单服务边界、退费规则与非医疗声明流于形式，失去前置筛选与知情留痕意义。 | 协议确认区严禁提供任何“一键全选”按钮，严禁默认预勾选任意条款；5 条条款初始状态必须全为 `false`，强制咨询者逐条独立勾选，并由 `areAllClausesAccepted(mode, acceptedMap)` 严格逐项校验全部为 `true` 后才可放行。 |
+| **01** | **微信内置 WebView 导出长图失效** | 微信内置浏览器会拦截或静默忽略 `<a download>` 属性，导致直接触发文件下载的按钮在移动端微信内完全无响应或打开空白页。 | 后续长图导出功能严禁仅依赖 `<a download>`；必须使用原生 Canvas 生成图片并在模态弹窗中以标准 `<img>` 展示预览，配合 **「在微信里直接长按下面这张图，点『保存到手机』」** 直白引导。 |
+| **02** | **协议条款“一键全选”规避知情阅读** | 若前端提供“全部同意/一键全选”或默认预勾选条款，会导致高客单服务规则、退费约定与安全提醒流于形式，失去前置筛选与知情留痕意义。 | 协议确认区严禁提供任何“一键全选”按钮，严禁默认预勾选任意条款；5 条约定初始状态必须全为 `false`，强制咨询者逐条独立勾选，并由 `areAllClausesAccepted(mode, acceptedMap)` 严格逐项校验全部为 `true` 后才可放行。 |
 | **03** | **使用 `html2canvas` 截取毛玻璃 DOM 出图失真与崩白** | `html2canvas` / `dom-to-image` 对 CSS `backdrop-filter` 毛玻璃模糊、半透明渐变描边与超长移动端页面兼容性极差，在微信内置 WebView 中易产生黑块、文字截断、模糊或离屏内存溢出。 | **严禁引入或使用 `html2canvas` / `dom-to-image` 截取 DOM 生成长图**；统一采用 `src/ui/PosterCanvasRenderer.ts` 原生 Canvas 2D 自研两阶段排版绘制引擎（逻辑宽 `750px`、`scale = 2` 输出 `1500px` 高清 PNG，先精确折行测量总高再一次性绘制），保证微信 WebView 出图 100% 清晰稳定且零外部依赖。 |
+| **04** | **面向普通学员展示专业缩写与工程/官腔黑话** | 网页与确认长图若出现 `TDEE`、`BMR`、`kcal`、`PAR-Q+`、`宏量营养素`、`生理可行性`、`执行阻力`、`一票否决`、`临床红线`、`服务边界`、`履约`、`校验摘要码`、`关闭即焚`、`静息`、`慢性关节劳损`、`申报` 等黑话，普通非健身从业学员看不懂且产生距离感。 | **全站所有面向咨询者可见的网页文案与 Canvas 导出长图文字，严禁出现上述专业缩写与工程/官腔词汇**；必须统一使用日常真诚的大白话表达（如“每天大约消耗热量 / 千卡”“目标时间合不合理”“日常配合难度”“运动前身体健康核对”“记录编号”），每次迭代前须执行黑话零残留正则硬扫描。 |
+| **05** | **Base64 超大长图（5MB+）拖慢微信长按保存与内存占用** | 全画幅多层径向/线性渐变 + 32-bit RGBA 通道 + `toDataURL` Base64 字符串会使 `1500px` 超长图膨胀至 5MB+，在微信内置浏览器中长按保存延迟或引发低端机内存抖动。 | 长图绘制必须使用干净的实心深色琉璃色板与 `canvas.getContext('2d', { alpha: false })` 24-bit 无透明通道输出，将完整 `1500px` 宽 PNG 体积严格控制在 **`1.5 MB` 以内**；导出统一优先使用 `canvas.toBlob` + `URL.createObjectURL(blob)`（仅在不支持 `toBlob` 的环境回退 `toDataURL`），并在弹窗关闭、重绘或组件卸载时必须调用 `URL.revokeObjectURL` 及时释放内存。 |

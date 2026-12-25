@@ -120,19 +120,19 @@ export function SegmentedModeSwitch({
     {
       value: 'offline_1v1',
       label: '线下 1v1 私教',
-      caption: '场馆面授 · 课包排课制',
+      caption: '场馆当面带练 · 按课时约课',
     },
     {
       value: 'online_monthly',
       label: '线上月度定制指导',
-      caption: '远程视频纠错 · 按月周期制',
+      caption: '远程看视频盯饮食 · 按月跟进',
     },
   ];
 
   return (
     <div
       role="radiogroup"
-      aria-label="选择服务模式"
+      aria-label="选择上课方式"
       className="grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-black/35 p-1.5"
     >
       {options.map((opt) => {
@@ -187,7 +187,7 @@ export function StepProgressBar({
   onSelectStep,
 }: StepProgressBarProps) {
   return (
-    <nav aria-label="评估流程步骤" className="grid grid-cols-2 gap-2">
+    <nav aria-label="填写步骤" className="grid grid-cols-2 gap-2">
       <button
         type="button"
         onClick={() => onSelectStep(1)}
@@ -207,7 +207,7 @@ export function StepProgressBar({
           {currentStep === 2 ? <IconCheck className="h-3.5 w-3.5" /> : '1'}
         </span>
         <span className="truncate text-xs font-medium sm:text-sm">
-          预期校准与执行摸底
+          1. 基本情况与目标
         </span>
       </button>
 
@@ -237,7 +237,7 @@ export function StepProgressBar({
           2
         </span>
         <span className="truncate text-xs font-medium sm:text-sm">
-          风险筛查与边界确认
+          2. 身体安全与上课约定
         </span>
       </button>
     </nav>

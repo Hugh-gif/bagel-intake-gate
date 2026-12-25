@@ -6,7 +6,10 @@ import {
   IconDownload,
   StatusBadge,
 } from './GlassPrimitives';
-import type { PosterExportArtifact } from './PosterCanvasRenderer';
+import {
+  formatFileSize,
+  type PosterExportArtifact,
+} from './PosterCanvasRenderer';
 
 interface PosterPreviewModalProps {
   artifact: PosterExportArtifact;
@@ -60,7 +63,7 @@ export function PosterPreviewModal({
 
   const handleDesktopDownload = () => {
     const link = document.createElement('a');
-    link.href = artifact.pngDataUrl;
+    link.href = artifact.imageUrl;
     link.download = artifact.fileName;
     document.body.appendChild(link);
     link.click();
@@ -83,14 +86,18 @@ export function PosterPreviewModal({
               id="poster-modal-title"
               className="truncate text-sm font-semibold text-slate-100 sm:text-base"
             >
-              高清评估确认长图已生成
+              课前评估确认图已生成
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <StatusBadge tone="cyan" className="font-mono tabular-nums">
-                {artifact.digestCode}
+                记录编号 {artifact.digestCode}
               </StatusBadge>
-              <span className="font-mono text-[11px] tabular-nums text-slate-400">
-                {artifact.pixelWidth} × {artifact.pixelHeight} px · PNG
+              <span
+                id="poster-size-badge"
+                className="font-mono text-[11px] tabular-nums text-slate-400"
+              >
+                {artifact.pixelWidth} × {artifact.pixelHeight} ·{' '}
+                {formatFileSize(artifact.sizeBytes)}
               </span>
             </div>
           </div>
@@ -98,7 +105,7 @@ export function PosterPreviewModal({
           <button
             type="button"
             id="btn-close-modal-top"
-            aria-label="关闭长图预览"
+            aria-label="关闭确认图预览"
             onClick={onClose}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/[0.06] text-slate-200 transition hover:bg-white/[0.12]"
           >
@@ -112,27 +119,27 @@ export function PosterPreviewModal({
             id="wechat-longpress-hint"
             className="mx-auto max-w-2xl text-xs font-semibold leading-snug text-amber-100 sm:text-sm"
           >
-            微信内请直接长按下方图片 -&gt; 保存到手机相册，随后发送给姜教练
+            在微信里直接长按下面这张图，点「保存到手机」，发给姜教练就可以啦
           </p>
         </div>
       </header>
 
-      {/* Scrollable HD PNG Image Viewport */}
+      {/* Scrollable HD Image Viewport */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-6 sm:py-6">
         <div className="mx-auto max-w-[540px]">
           <img
             id="poster-preview-img"
-            src={artifact.pngDataUrl}
-            alt="姜贝果私教课前评估与确认长图"
+            src={artifact.imageUrl}
+            alt="姜贝果私教课前评估确认图"
             className="poster-saveable-img block h-auto w-full rounded-2xl border border-white/15 shadow-2xl"
           />
           <p className="mt-3 text-center text-xs text-slate-400">
-            本长图由设备本地 Canvas 2D 实时绘制，刷新或关闭页面后原始数据自动清除。
+            这张图在你的设备本地生成，不会上传服务器，关掉或刷新网页就会清空记录。
           </p>
         </div>
       </div>
 
-      {/* Bottom Sticky Action Controls (Desktop Fallback Download + Copy Digest) */}
+      {/* Bottom Sticky Action Controls */}
       <footer className="shrink-0 border-t border-white/10 bg-void-900/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-3">
           <button
@@ -144,12 +151,12 @@ export function PosterPreviewModal({
             {copied ? (
               <>
                 <IconCheck className="h-4 w-4 text-emerald-300" />
-                <span className="text-emerald-200">已复制校验码</span>
+                <span className="text-emerald-200">已复制编号</span>
               </>
             ) : (
               <>
                 <IconCopy className="h-4 w-4 text-cyan-300" />
-                <span>复制摘要码</span>
+                <span>复制记录编号</span>
               </>
             )}
           </button>
@@ -161,7 +168,7 @@ export function PosterPreviewModal({
             className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-300 px-3 text-xs font-semibold text-slate-950 transition hover:brightness-105 sm:text-sm"
           >
             <IconDownload className="h-4 w-4 shrink-0" />
-            <span>下载 PNG 原图</span>
+            <span>下载高清长图</span>
           </button>
 
           <button

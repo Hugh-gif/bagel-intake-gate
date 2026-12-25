@@ -9,13 +9,12 @@ import {
   POSTER_DISCLAIMER,
   POSTER_LOGICAL_WIDTH,
   buildPosterRenderModel,
+  formatFileSize,
   formatPosterTimestamp,
   measurePosterLayout,
   wrapTextLines,
 } from './PosterCanvasRenderer';
 
-// Deterministic monospace-like width estimator for Node test environment:
-// ASCII chars count as 9px, CJK / full-width chars count as 16px.
 function estimateWidth(text: string): number {
   let width = 0;
   for (const ch of Array.from(text)) {
@@ -74,10 +73,10 @@ function makeClearedStep2(
   };
 }
 
-describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geometry', () => {
+describe('PosterCanvasRenderer — plain-Chinese poster model, text wrapping & layout geometry', () => {
   it('wraps mixed CJK and ASCII text cleanly within maxWidth without losing content', () => {
     const sample =
-      '约课确认后如需取消或改期，须至少提前 6 小时告知；PAR-Q+ 7 项筛查与 BG-8F3A2C19 摘要码均在本地生成。';
+      '约好课后如果要改时间或取消，请至少提前 6 小时说一声；记录编号 BG-8F3A2C19 仅在手机本地生成。';
     const maxWidth = 180;
     const lines = wrapTextLines(sample, maxWidth, estimateWidth);
 
@@ -86,7 +85,6 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
       expect(estimateWidth(line)).toBeLessThanOrEqual(maxWidth);
     }
 
-    // Verify lossless reconstruction ignoring whitespace trimmed at line breaks
     expect(lines.join('').replace(/\s+/g, '')).toBe(sample.replace(/\s+/g, ''));
   });
 
@@ -104,7 +102,7 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
     expect(splitLines.join('')).toBe(ultraLongToken);
   });
 
-  it('builds complete 4-zone render model with unrealistic_fast flag, 5 agreed clauses, digest & fallback joint text', () => {
+  it('builds plain-Chinese 4-zone render model with zero forbidden jargon', () => {
     const step1 = makeStep1();
     const audit = auditStep1Assessment(step1);
     expect(audit.ok).toBe(true);
@@ -122,9 +120,11 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
     expect(model.modeBadge).toBe('线下 1v1 私教');
     expect(model.digestCode).toMatch(/^BG-[0-9A-F]{8}$/);
     expect(model.formattedTime).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
+    expect(model.dailyCalorieRangeText).toContain('千卡');
     expect(model.expectationStatus).toBe('unrealistic_fast');
-    expect(model.expectationHeadline).toContain('预期过快');
-    expect(model.parqSummaryLine).toContain('7/7 否');
+    expect(model.expectationHeadline).toContain('时间定得偏紧');
+    expect(model.resistanceLevelLabel).toBe('挑战比较大');
+    expect(model.safetySummaryLine).toContain('全部选「否」');
     expect(model.jointAreasText).toBe(NO_CHRONIC_JOINT_FALLBACK);
     expect(model.clauses).toHaveLength(5);
     for (const clause of model.clauses) {
@@ -132,9 +132,15 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
       expect(clause.content.length).toBeGreaterThan(40);
     }
     expect(model.disclaimer).toBe(POSTER_DISCLAIMER);
+
+    // Ensure rendered poster text contains zero banned jargon
+    const allPosterText = JSON.stringify(model);
+    const bannedJargon =
+      /TDEE|BMR|kcal|PAR-Q|宏量营养素|生理可行性|审计|校准|执行阻力|一票否决|临床红线|临床筛查|服务边界|履约|校验摘要码|关闭即焚|静息|慢性关节劳损|申报/;
+    expect(allPosterText).not.toMatch(bannedJargon);
   });
 
-  it('switches clauses for online_monthly mode and rejects blocked PAR-Q+ or unchecked clauses', () => {
+  it('switches clauses for online_monthly mode and rejects blocked screening or unchecked clauses', () => {
     const step1 = makeStep1({ serviceMode: 'online_monthly', expectedWeeks: 18 });
     const audit = auditStep1Assessment(step1);
     expect(audit.ok).toBe(true);
@@ -145,19 +151,18 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
       step1,
       step2: makeClearedStep2({
         chronicJointAreas: ['knee', 'lumbar_spine'],
-        chronicJointNotes: '久坐腰肌略紧',
+        chronicJointNotes: '久坐腰有点酸',
       }),
       report: audit.report,
       timestampISO: '2026-12-25T13:30:00.000Z',
     });
 
     expect(onlineModel.modeBadge).toBe('线上月度定制指导');
-    expect(onlineModel.clauses[0]?.header).toContain('线上沟通与反馈时效');
-    expect(onlineModel.clauses[1]?.header).toContain('服务周期与冻结边界');
-    expect(onlineModel.jointAreasText).toBe('膝关节、胸腰椎 / 下背');
-    expect(onlineModel.jointNotesText).toBe('久坐腰肌略紧');
+    expect(onlineModel.clauses[0]?.header).toContain('平时沟通与回复时间');
+    expect(onlineModel.clauses[1]?.header).toContain('服务时长与暂停顺延');
+    expect(onlineModel.jointAreasText).toBe('膝盖、腰背 / 下背');
+    expect(onlineModel.jointNotesText).toBe('久坐腰有点酸');
 
-    // Blocked by PAR-Q+ medical_hold
     expect(() =>
       buildPosterRenderModel({
         mode: 'online_monthly',
@@ -176,9 +181,8 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
         report: audit.report,
         timestampISO: '2026-12-25T13:30:00.000Z',
       }),
-    ).toThrow(/PAR-Q\+/);
+    ).toThrow(/Health screening not cleared/);
 
-    // Blocked by unchecked clause
     expect(() =>
       buildPosterRenderModel({
         mode: 'online_monthly',
@@ -189,10 +193,10 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
         report: audit.report,
         timestampISO: '2026-12-25T13:30:00.000Z',
       }),
-    ).toThrow(/5 service clauses/);
+    ).toThrow(/5 agreements/);
   });
 
-  it('computes dynamic total layout height that grows cleanly when notes and tags are present', () => {
+  it('computes dynamic total layout height and formats file size accurately', () => {
     const step1 = makeStep1();
     const audit = auditStep1Assessment(step1);
     expect(audit.ok).toBe(true);
@@ -212,7 +216,7 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
       step2: makeClearedStep2({
         chronicJointAreas: ['cervical_spine', 'shoulder', 'lumbar_spine', 'knee'],
         chronicJointNotes:
-          '左肩外展偶发弹响，久坐后下背略酸胀，既往右踝扭伤恢复良好，大重量深蹲时需教练协助观察膝盖内扣。',
+          '左肩抬高偶尔会响，久坐后下背略酸胀，以前右脚踝崴过恢复得差不多了，深蹲希望教练帮我多看看姿势。',
       }),
       report: audit.report,
       timestampISO: '2026-12-25T13:25:00.000Z',
@@ -226,5 +230,7 @@ describe('PosterCanvasRenderer — pure text wrapping, poster model & layout geo
     expect(compactLayout.totalHeight).toBeGreaterThan(1500);
     expect(richLayout.totalHeight).toBeGreaterThan(compactLayout.totalHeight);
     expect(formatPosterTimestamp('invalid-date')).toBe('invalid-date');
+    expect(formatFileSize(320 * 1024)).toBe('320 KB');
+    expect(formatFileSize(1_572_864)).toBe('1.50 MB');
   });
 });
