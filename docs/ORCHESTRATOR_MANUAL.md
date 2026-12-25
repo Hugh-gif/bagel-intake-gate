@@ -1,0 +1,56 @@
+# 姜贝果 · 私教课前评估与说明 — 跨代主控执行手册（ORCHESTRATOR MANUAL）
+
+> 工程代号：`bagel-intake-gate`  
+> 文档定位：跨代工程交接、架构边界红线、动态生产基线与历史防呆铁律主控手册
+
+---
+
+## (A) 项目定位与物理隔离红线
+
+1. **项目全称与定位**  
+   本项目正式对外标题为 **「姜贝果 · 私教课前评估与说明」**（工程名 `bagel-intake-gate`），是一款面向高客单私人教练业务的潜客前置筛查、生理预期审计与服务边界确认单页应用（SPA）。
+2. **技术栈基线**  
+   `Vite` + `React 18` + `TypeScript`（strict）+ `Tailwind CSS v3` + `Vitest`。
+3. **绝对物理隔离红线**  
+   - 本项目与 `pt-health-app` **完全物理隔离**，禁止共享仓库目录、环境变量、账号凭证、后端接口或数据表。
+   - **零后端 / 零数据库**：严禁接入 Supabase、Firebase、任何云端数据库或自建后端 API，严禁安装 `@supabase/supabase-js`、后端请求库或重量级 UI 组件库。
+   - **纯浏览器内存运行（页面刷新即焚）**：全部咨询者评估输入、PAR-Q+ 筛查结果与条款勾选状态仅存在于当前页面的 React/JS 内存中，严禁持久化写入 `localStorage`、`sessionStorage`、`IndexedDB` 或 `Cookie`，确保高隐私潜客数据“用完即焚、刷新清零”。
+
+---
+
+## (B) 架构分层铁律
+
+1. **`src/core/` 与 `src/ui/` 物理隔离**  
+   - `src/core/` 为 **100% 纯 TypeScript 领域逻辑与算法层**，包含类型契约（`types.ts`）、双模式动态条款引擎（`clauses.ts`）、生理可行性与执行阻力审计引擎（`calculator.ts`）、PAR-Q+ 临床运动红线拦截器（`parq.ts`）及本地确定性防篡改校验摘要生成器（`digest.ts`）。
+   - `src/core/` 内部 **严禁** 引用任何 React Hook、JSX、`window`、`document`、`localStorage`、`sessionStorage`、`setTimeout`、`setInterval` 或异步 Web Crypto API（`crypto.subtle`）。
+   - 依赖方向严格单向：`src/ui/`（及最小壳层 `src/App.tsx`）→ `src/core/`；`src/core/` 严禁反向依赖任何展示层模块。
+2. **类型安全与异常边界纪律**  
+   - 全仓库严禁使用 `@ts-ignore`、`@ts-expect-error`、`as any` 及 `git commit --no-verify`。
+   - 对所有外部数值与表单边界输入（年龄、身高、体重、目标体重、期望周数、睡眠时长、训练频次等），必须在 `src/core/` 中进行确定性合法性校验，遇 `NaN`、`Infinity` 或超界数值必须返回结构化校验错误对象，禁止抛出未捕获运行时异常。
+3. **确定性验证门禁**  
+   每一批次交付前，必须完整执行并通过以下三条二元检查命令（全部返回 Exit 0）：
+   - `npx tsc --noEmit`（零 TypeScript 静态类型错误）
+   - `npx vitest run`（全部单元测试 100% 通过）
+   - `npm run build`（Vite 生产构建完整产出 `dist/`）
+
+---
+
+## (C) 动态生产基线
+
+| 维度 | 当前基线状态 |
+| :--- | :--- |
+| **当前版本** | `v0.1.0-p0` |
+| **当前批次** | 批次 P0 — 工程基线初始化 + 主控手册建档 + `src/core/` 纯逻辑层与完整单元测试 + 最小可构建壳层 |
+| **Git 分支状态** | `main`（已执行 `git init -b main` 初始化本地仓库；待 P0 人工验收后打首个基线 commit / tag） |
+| **已授权生产依赖** | `react@^18.3.1`、`react-dom@^18.3.1` |
+| **已授权开发依赖** | `typescript`、`vite`、`@vitejs/plugin-react`、`tailwindcss`（v3）、`postcss`、`autoprefixer`、`vitest`、`@types/react`、`@types/react-dom` |
+| **下一批次规划（P1）** | 升级 `src/ui/` 完整深色毛玻璃交互界面、分步筛查流、高分屏 Canvas 长图渲染与微信友好模态预览长按保存流程 |
+
+---
+
+## (D) 历史错误防呆台账
+
+| 编号 | 风险场景 | 根因说明 | 强制防呆规范 |
+| :--- | :--- | :--- | :--- |
+| **01** | **微信内置 WebView 导出长图失效** | 微信内置浏览器会拦截或静默忽略 `<a download>` 属性，导致直接触发文件下载的按钮在移动端微信内完全无响应或打开空白页。 | 后续长图导出功能严禁仅依赖 `<a download>`；必须使用高分屏（按 `window.devicePixelRatio` 缩放渲染）Canvas 生成 PNG DataURL，在模态弹窗中以标准 `<img>` 展示预览，并明确配合 **「长按图片保存到相册」** 操作引导文案。 |
+| **02** | **协议条款“一键全选”规避知情阅读** | 若前端提供“全部同意/一键全选”或默认预勾选条款，会导致高客单服务边界、退费规则与非医疗声明流于形式，失去前置筛选与知情留痕意义。 | 协议确认区严禁提供任何“一键全选”按钮，严禁默认预勾选任意条款；5 条条款初始状态必须全为 `false`，强制咨询者逐条独立勾选，并由 `areAllClausesAccepted(mode, acceptedMap)` 严格逐项校验全部为 `true` 后才可放行。 |
